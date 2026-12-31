@@ -1,11 +1,10 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-where node >nul 2>nul
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0start.ps1" %*
 if errorlevel 1 (
-  echo 需要 Node.js 22 或更高版本。请先安装 Node.js，再重新运行。
+  echo.
+  echo DSH Mall failed to start. See the message above.
   pause
-  exit /b 1
 )
-node server.mjs %*
-if errorlevel 1 pause
+endlocal

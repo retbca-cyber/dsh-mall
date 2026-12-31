@@ -105,7 +105,7 @@ export function createApp({ catalogPath = process.env.DSH_PLUGIN_CENTER_CATALOG 
     const url = new URL(req.url || '/', 'http://127.0.0.1');
     const pathname = decodeURIComponent(url.pathname);
     if (req.method === 'GET' && pathname === '/api/health') {
-      return sendJson(res, 200, { ok: true, service: 'dsh-plugin-center', version: pkg.version, time: new Date().toISOString() });
+      return sendJson(res, 200, { ok: true, service: 'dsh-mall', version: pkg.version, time: new Date().toISOString() });
     }
     if (req.method === 'GET' && pathname === '/api/stats') return sendJson(res, 200, market.stats());
     if (req.method === 'GET' && pathname === '/api/categories') return sendJson(res, 200, { categories: market.categories() });
@@ -182,7 +182,7 @@ export function createApp({ catalogPath = process.env.DSH_PLUGIN_CENTER_CATALOG 
     } catch (error) {
       if (res.headersSent) { res.end(); return; }
       const status = Number(error?.status) || 500;
-      console.error('[dsh-plugin-center]', error?.stack || error);
+      console.error('[dsh-mall]', error?.stack || error);
       sendJson(res, status, { error: 'INTERNAL_ERROR', message: status === 500 ? '服务内部错误，请查看终端日志。' : String(error.message || error) });
     }
   };
@@ -224,6 +224,6 @@ if (isMain) {
     }
   }
   const { url } = await startServer(options);
-  console.log(`DSH 插件中心已启动：${url}`);
+  console.log(`DSH 集市已启动：${url}`);
   console.log('按 Ctrl+C 停止。');
 }

@@ -1,19 +1,19 @@
-# DSH 插件中心
+# DSH 集市
 
 > 找插件，不绕弯。装之前，先体检。
 
-[![CI](https://github.com/retbca-cyber/dsh-plugin-center/actions/workflows/ci.yml/badge.svg)](https://github.com/retbca-cyber/dsh-plugin-center/actions/workflows/ci.yml)
+[![CI](https://github.com/retbca-cyber/dsh-mall/actions/workflows/ci.yml/badge.svg)](https://github.com/retbca-cyber/dsh-mall/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%3E%3D22-5fa04e)](https://nodejs.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Community](https://img.shields.io/badge/community-open%20source-14b8a6)](#声明)
 
 **简体中文** | [English](README.en.md)
 
-DSH 插件中心是一个面向 DeepSeek Harness（DSH）用户的独立插件市场。它把“插件多”变成“知道怎么选”：每张卡片先告诉你来源、能做什么、有没有红线提示，点开还有安装预检和可直接复制的安装命令。
+DSH 集市是一个面向 DeepSeek Harness（DSH）用户的独立插件市场。它把“插件多”变成“知道怎么选”：每张卡片先告诉你来源、能做什么、有没有红线提示，点开还有安装预检和可直接复制的安装命令。
 
 > 免费、开源、社区项目，不是 DeepSeek 官方产品。浏览、搜索、预检都在本机完成，**不调用模型，不花 Token**。
 
-![DSH 插件中心首页](docs/preview-home.png)
+![DSH 集市首页](docs/preview-home.png)
 
 ## 一眼看懂
 
@@ -36,14 +36,16 @@ DSH 插件中心是一个面向 DeepSeek Harness（DSH）用户的独立插件�
 
 环境要求：**Node.js 22+**。运行时没有第三方依赖。
 
+Windows 用户可以直接下载 [最新 Release](https://github.com/retbca-cyber/dsh-mall/releases/latest) 里的 `dsh-mall-<版本>-installer.zip`，解压后双击 `start.cmd`。启动器会自动寻找系统 Node 或 DSH 自带 Node，并自动打开浏览器。
+
 ```bash
-git clone https://github.com/retbca-cyber/dsh-plugin-center.git
-cd dsh-plugin-center
+git clone https://github.com/retbca-cyber/dsh-mall.git
+cd dsh-mall
 npm start
 # 打开 http://127.0.0.1:8787
 ```
 
-Windows 也可以直接双击 `start.cmd`，或者：
+已经克隆源码时，Windows 也可以直接双击 `start.cmd`，或者：
 
 ```powershell
 node server.mjs --port 8787
@@ -59,18 +61,18 @@ node server.mjs --port 9000
 ## 命令行
 
 ```bash
-node bin/dsh-plugin-center.mjs stats
-node bin/dsh-plugin-center.mjs search 记忆 --limit 10
-node bin/dsh-plugin-center.mjs search 自动化 --json
-node bin/dsh-plugin-center.mjs preflight retbca-cyber/dsh-auto-recovery
-node bin/dsh-plugin-center.mjs preflight some-owner/some-plugin --profile web
+node bin/dsh-mall.mjs stats
+node bin/dsh-mall.mjs search 记忆 --limit 10
+node bin/dsh-mall.mjs search 自动化 --json
+node bin/dsh-mall.mjs preflight retbca-cyber/dsh-auto-recovery
+node bin/dsh-mall.mjs preflight some-owner/some-plugin --profile web
 ```
 
 `preflight` 会输出：安装规格是否可执行、声明兼容性、实际可用的安装命令（如果是 npm/Release 包）、目录里的能力标签和红线提示。
 
 ## 为什么不是“又一个换皮市场”
 
-| 传统列表 | DSH 插件中心 |
+| 传统列表 | DSH 集市 |
 | --- | --- |
 | 只展示名称、下载量、描述 | 先展示来源、版本、能力、风险提示，再给安装动作 |
 | 搜不到就翻页，或者凭感觉 | 同义词扩展 + 场景分类 + 安全等级筛选 + 排序 |
@@ -178,7 +180,7 @@ node scripts/verify-official-index.mjs --lib <path-to-dsh-plugin-market-index/li
 ## 项目结构
 
 ```text
-dsh-plugin-center/
+dsh-mall/
 ├── bin/                 # 命令行入口：stats / search / preflight / serve
 ├── data/
 │   ├── catalog.json     # 精简后的完整目录（运行时读取）

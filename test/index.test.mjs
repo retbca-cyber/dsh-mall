@@ -39,7 +39,7 @@ test('built dist/index.json matches fresh index and can be parsed by official DS
   assert.equal(built.format, 1);
   assert.ok(built.plugins.length >= 9257);
   const { parseMarketIndex } = await import(pathToFileURL(path.resolve(parserLib)).href);
-  const parsed = parseMarketIndex(built, 'https://raw.githubusercontent.com/retbca-cyber/dsh-auto-recovery/main/dsh-plugin-center/dist/index.json');
+  const parsed = parseMarketIndex(built, 'https://raw.githubusercontent.com/retbca-cyber/dsh-mall/main/dist/index.json');
   assert.equal(parsed.plugins.length, built.plugins.length);
   assert.ok(parsed.plugins.some((p) => p.name === 'dsh-auto-recovery'));
 });

@@ -78,8 +78,8 @@ if (fs.existsSync(curatedPath)) {
 }
 
 const meta = {
-  name: 'DSH 插件中心',
-  slug: 'dsh-plugin-center',
+  name: 'DSH 集市',
+  slug: 'dsh-mall',
   marketVersion: pkg.version,
   source: data.source || 'awesome-dsh-plugin',
   url: data.url || 'https://awesome-dsh-plugin.com',

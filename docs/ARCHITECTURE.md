@@ -2,7 +2,7 @@
 
 ## 总览
 
-DSH 插件中心分三层：
+DSH 集市分三层：
 
 ```text
 data/curated.json ─┐
@@ -26,7 +26,7 @@ data/curated.json ─┐
 | `lib/market.mjs` | `normalizePlugin()`、`Market`、`loadMarket()`、搜索评分、同义词扩展、安全等级统计、`preflight()`、`collections()` |
 | `lib/index-builder.mjs` | 把精简目录转换为 DSH 官方格式 1 索引；`validateMarketIndexShape()` |
 | `server.mjs` | 本地 HTTP 服务、`/api/*`、静态文件 allowlist、可选安装入口 |
-| `bin/dsh-plugin-center.mjs` | `serve` / `search` / `preflight` / `stats` / `version` 命令 |
+| `bin/dsh-mall.mjs` | `serve` / `search` / `preflight` / `stats` / `version` 命令 |
 | `scripts/build-catalog.mjs` | 读取上游快照和 `curated.json`，生成精简目录和元数据 |
 | `scripts/build-index.mjs` | 生成 `dist/index.json`、`dist/build-report.json` |
 | `scripts/verify-official-index.mjs` | 可选：用 DSH 官方 `parseMarketIndex` 校验索引 |

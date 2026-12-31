@@ -1,14 +1,14 @@
-# DSH Plugin Center
+# DSH Mall
 
 > Find plugins without the guesswork. Inspect before you install.
 
-[![CI](https://github.com/retbca-cyber/dsh-plugin-center/actions/workflows/ci.yml/badge.svg)](https://github.com/retbca-cyber/dsh-plugin-center/actions/workflows/ci.yml)
+[![CI](https://github.com/retbca-cyber/dsh-mall/actions/workflows/ci.yml/badge.svg)](https://github.com/retbca-cyber/dsh-mall/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%3E%3D22-5fa04e)](https://nodejs.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **English** | [简体中文](README.md)
 
-DSH Plugin Center is a standalone, local-first plugin marketplace for DeepSeek Harness (DSH) users. Instead of another long list, each card shows the source, capabilities, red-line notices, and a preflight check before you copy an install command.
+DSH Mall is a standalone, local-first plugin marketplace for DeepSeek Harness (DSH) users. Instead of another long list, each card shows the source, capabilities, red-line notices, and a preflight check before you copy an install command.
 
 It is a free, open-source community project — **not an official DeepSeek product**. Browsing, search, and preflight run locally without calling a model or spending tokens.
 
@@ -31,14 +31,16 @@ It is a free, open-source community project — **not an official DeepSeek produ
 
 Requires **Node.js 22+**.
 
+On Windows, download `dsh-mall-<version>-installer.zip` from the [latest Release](https://github.com/retbca-cyber/dsh-mall/releases/latest), unzip it, and double-click `start.cmd`. The launcher finds system Node or DSH's bundled Node and opens the browser automatically.
+
 ```bash
-git clone https://github.com/retbca-cyber/dsh-plugin-center.git
-cd dsh-plugin-center
+git clone https://github.com/retbca-cyber/dsh-mall.git
+cd dsh-mall
 npm start
 # Open http://127.0.0.1:8787
 ```
 
-On Windows you can also double-click `start.cmd`:
+If you already cloned the source, you can double-click `start.cmd` on Windows, or run:
 
 ```powershell
 node server.mjs --port 8787
@@ -49,10 +51,10 @@ The server binds to `127.0.0.1:8787` by default and is not exposed to your LAN.
 ## CLI
 
 ```bash
-node bin/dsh-plugin-center.mjs stats
-node bin/dsh-plugin-center.mjs search memory --limit 10
-node bin/dsh-plugin-center.mjs search automation --json
-node bin/dsh-plugin-center.mjs preflight retbca-cyber/dsh-auto-recovery
+node bin/dsh-mall.mjs stats
+node bin/dsh-mall.mjs search memory --limit 10
+node bin/dsh-mall.mjs search automation --json
+node bin/dsh-mall.mjs preflight retbca-cyber/dsh-auto-recovery
 ```
 
 The `preflight` command reports whether the install spec is supported, declared compatibility, a copy-pasteable command when available, capability labels, and red-line notices.

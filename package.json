@@ -1,17 +1,17 @@
 {
-  "name": "dsh-plugin-center",
-  "version": "0.1.0",
-  "description": "DSH 插件中心：来源透明、能力可见、安装前可体检的 DSH 插件市场。",
+  "name": "dsh-mall",
+  "version": "0.2.0",
+  "description": "DSH 集市：来源透明、能力可见、安装前可体检的 DSH 插件市场。",
   "type": "module",
   "license": "MIT",
   "author": "retbca-cyber",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/retbca-cyber/dsh-plugin-center.git"
+    "url": "git+https://github.com/retbca-cyber/dsh-mall.git"
   },
-  "homepage": "https://github.com/retbca-cyber/dsh-plugin-center#readme",
+  "homepage": "https://github.com/retbca-cyber/dsh-mall#readme",
   "bugs": {
-    "url": "https://github.com/retbca-cyber/dsh-plugin-center/issues"
+    "url": "https://github.com/retbca-cyber/dsh-mall/issues"
   },
   "keywords": [
     "dsh",
@@ -21,14 +21,14 @@
     "awesome-dsh-plugin"
   ],
   "bin": {
-    "dsh-plugin-center": "./bin/dsh-plugin-center.mjs"
+    "dsh-mall": "./bin/dsh-mall.mjs"
   },
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "start": "node server.mjs",
-    "preview": "node bin/dsh-plugin-center.mjs serve",
+    "preview": "node bin/dsh-mall.mjs serve",
     "build:catalog": "node scripts/build-catalog.mjs",
     "build:index": "node scripts/build-index.mjs",
     "build": "node scripts/build-index.mjs",
@@ -47,6 +47,7 @@
     "scripts",
     "docs",
     "start.cmd",
+    "start.ps1",
     "README.md",
     "README.en.md",
     "LICENSE"

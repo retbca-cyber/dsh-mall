@@ -10,7 +10,7 @@ function arg(name) {
 }
 const parserPath = arg('--lib') || process.env.DSH_PLUGIN_MARKET_INDEX;
 const indexPath = arg('--index') || path.join(ROOT, 'dist', 'index.json');
-const indexUrl = arg('--url') || 'https://raw.githubusercontent.com/retbca-cyber/dsh-auto-recovery/main/dsh-plugin-center/dist/index.json';
+const indexUrl = arg('--url') || 'https://raw.githubusercontent.com/retbca-cyber/dsh-mall/main/dist/index.json';
 if (!parserPath) {
   console.error('请用 --lib <@deepseek-ai/dsh-plugin-market-index/lib/index.js> 或 DSH_PLUGIN_MARKET_INDEX 指定官方解析器。');
   process.exit(2);

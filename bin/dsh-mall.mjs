@@ -26,9 +26,9 @@ function has(name) { return rest.includes(name); }
 function market() { return loadMarket(process.env.DSH_PLUGIN_CENTER_CATALOG || DEFAULT_CATALOG_PATH); }
 function help() {
   console.log([
-    'DSH 插件中心 CLI',
+    'DSH 集市 CLI',
     '',
-    '用法：dsh-plugin-center <命令> [参数]',
+    '用法：dsh-mall <命令> [参数]',
     '',
     '命令：',
     '  serve [--port 8787] [--host 127.0.0.1]   启动本地市场网页',
@@ -39,10 +39,10 @@ function help() {
     '  version                                  查看版本',
     '',
     '示例：',
-    '  dsh-plugin-center serve',
-    '  dsh-plugin-center search "记忆" --limit 5',
-    '  dsh-plugin-center preflight dsh-auto-recovery',
-    '  dsh-plugin-center preflight retbca-cyber/dsh-auto-recovery --json',
+    '  dsh-mall serve',
+    '  dsh-mall search "记忆" --limit 5',
+    '  dsh-mall preflight dsh-auto-recovery',
+    '  dsh-mall preflight retbca-cyber/dsh-auto-recovery --json',
     '',
     '环境变量：',
     '  DSH_PLUGIN_CENTER_CATALOG   指定 data/catalog.json',
@@ -61,14 +61,14 @@ if (command === 'version' || command === '--version' || command === '-v') {
   const port = Number(option('--port', process.env.PORT || 8787));
   const host = option('--host', process.env.HOST || '127.0.0.1');
   const instance = await startServer({ port, host });
-  console.log(`DSH 插件中心已启动：${instance.url}`);
+  console.log(`DSH 集市已启动：${instance.url}`);
   console.log('按 Ctrl+C 停止。');
 } else if (command === 'stats') {
   const m = market();
   const stats = m.stats();
   if (has('--json')) console.log(JSON.stringify(stats, null, 2));
   else {
-    console.log(`DSH 插件中心 · ${stats.total} 个插件 · ${stats.npm} 个 npm 包 · ${stats.scanned} 个已做能力扫描`);
+    console.log(`DSH 集市 · ${stats.total} 个插件 · ${stats.npm} 个 npm 包 · ${stats.scanned} 个已做能力扫描`);
     console.log(`目录快照：${stats.snapshotUpdated || '未知'}（${stats.source || '未知来源'}）`);
   }
 } else if (command === 'search') {
