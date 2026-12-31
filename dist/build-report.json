@@ -1,0 +1,1211 @@
+{
+  "generatedAt": "2026-12-31T08:33:03.197Z",
+  "catalog": "D:\\项目\\dsh-plugin-center\\data\\catalog.json",
+  "stats": {
+    "total": 17666,
+    "indexed": 9257,
+    "skipped": 8409
+  },
+  "skipped": [
+    {
+      "id": "alexbu512/milancat-bot",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Asiu-x/dsh-harness2",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Bert0000000000/dsh-rsi",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "BlueSkyMicha/dsh-pure-chat",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "burning-frappuccino/dsh-turbo",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "CAI-MH/dsh-quality-review",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "CanaryJing/dsh-big-fat-whale-maid-adaptive",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "ccll/dsh-advisor-flow",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "dafeiyu1342/anima-engine#panel",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "deepnoseedown/dsh-ai-world",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "deepnoseedown/dsh-weather-sandbox",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "devil233-ui/dsh-plugin-autonomy",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Elosiad/dsh-script-progress",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "EonCosmos/dsh-pure-chat",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "eternalnan/dsh-chat-preset",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "fenglin233o/dsh-jingshen",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "fubaobei73-tech/dsh-advisor",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "fubaobei73-tech/dsh-sidekick",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Gavin-aa/dsh-custom-preset",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "HanYu-me/dsh-sider-task-reviewer",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "hhpositive9-star/Learning-and-creating-machine",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "highho/dsh-game-studio-presets",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "HYClub/deepseek-harness-game-studios",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "icyaaaww/dsh-soul",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "imcaibaicai/dsh-todo-keeper",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "imcaibaicai/dsh-zh-language-policy",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "kingchen95272025/dsh-cursor-toolkit",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Kingzhoudk/dsh-grill",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "KunKun24/dsh-global-prompt",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "KunKun24/dsh-until-done",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "LanS10t/dsh-full-freehand",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "LanS10t/Oh-My-DSH",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "liangzz1998/dsh-thinking-language",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "linsan2999-hash/dsh-orchestrator-mode",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "LittleAlety/dsh-team-conductor",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "ljl0425/dsh-agent-team",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "nikTOvios/dsh-harness2-upstream",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "orphiczhou/dsh-harness-rsi#plugin",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "orphiczhou/dsh-mroute#plugin-personal-core",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "pf-sjtu/dsh-early-stop-guard",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "pk14742952-AD/dsh-host-rsi",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "qian-afkkk/sh-answer-clear",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Qiao-Fang/dsh-chinese-thinking-mode",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "QIAOYU-kyo/dsh-cothink-kusmio",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "RedPig-yj/dsh-poor-agent",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "rootsbymenda/dsh-second-angle",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "samirliu/dsh-goalloop-agentteams",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "shenzh21/dsh-zh-thinking-toggle",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "shiliuyu316/dsh-optimization-2027",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "SillyMeo-1/dont-guess-ask",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "slimeball2026/DSH-Coach-mode#coach-mode-bundle",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "StellaryToucher/dsh-muse-code",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "SUZUNAMI/dsh-pure-chat-mode",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Tisitan/dsh-my-go",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "twstt/dsh-anchored-lite",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "WDahah/portable-dsh-multi-agent-plugin",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "world-eternity/dsh-strata-preset",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "wuanthony397-hash/dsh-codex-peer",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "xingyanghaifu/dsh-reqtrace",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "YingshuoZhang/dsh-chinese-reasoning",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "zhoulvyuan/dsh-plugin#dsh-claude-code-web",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "01men/DeptAI-UI-DSH",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "01TY10/dsh-pin-window",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "0nlyLetter/dsh-whale-dialog",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "0x2fovo/DeepSeek-Balance-Whale-Widget-Bowl",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "0xsline/dsh-spotlight",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "1010n111/dsh-about",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "1070296335-create/dph-taskboard",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "1186258278/dsh-zh-ui",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "1200073/dsh-thinking-language",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "1207291706/dsh-restart-foot",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "1314521gjy/dsh-wujie-canvas",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "1321928757/dsh-prompt-polish",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "132465798978/dsh-text-highlight",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "13520rygvv/dsh-restart-button",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "1360690/dsh-philosophical-annals",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "1420079678-ctrl/agent-body#dsh-anatomy-panel",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "1473447954-cloud/dsh-model-drag",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "1497105876/dsh-text-inject",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "1499501762/dsh-sidebar-manager",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "1502074527-svg/dsh-custom-subagents",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "16bh/dsh-autoloop-agent-gui",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "16bh/dsh-bluetooth-battery",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "16bh/dsh-prompt-history-lite",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "1736castle/dsh-workspace-decor",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "18059842153/dsh-multi-dir-workspace",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "180lisilence/dsh-floating-ball",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "1834395550/dsh-session-tabs",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "18569663yz-web/dsh-plugin-crypto-ticker",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "1985899182/dsh-harness-chat-control",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "1997liuyh-boop/dsh-studio-library#worktable",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "1DAdidi/dsh-memory-brain-plugin",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "1jincheng/dsh-first-paint",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "1T2TTTTT/dsh-followup-thread",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "2002XiaoYu/dsh-session-diff",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "2026heshao/dsh-draft-attachments",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "2189166478-bot/dsh-zh-cn",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "2321295580/dsh-today-taskboard",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "2370998716-jpg/dsh-turn-eta",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "2404376192/dsh-dian-du",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "2426770445/dsh-thinking-translation",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "2750599332-art/dsh-inkwell",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "27Synthesis/dsh-go-fish-panel",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "3309602454/dsh-quick-restart",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "3341284397-max/dsh-question-bubbles",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "3361805598-gif/dsh-workspace-archive",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "3450892121/dsh-task-monitor#dsh-task-monitor",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "379858263/dsh-sticky-notes-lite",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "3n-after/dsh-plugin-option-wheel-sidebar",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "456erddgr/dsh-lag-guard",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "5101good/amoji#amoji",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "511659192/ai-plugins#drag-workspace",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "511659192/ai-plugins#dsh-plugin-content-width",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "514006234/dsh-weekly-check#dsh-weekly-panel",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "52huangyechao/ai-video-studio",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "534119219/chicheng-peak",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "534119219/chicheng-quickinput",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "535408248-oss/dsh-douyin-webview",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "54moudai/dsh-more-motion-details",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "550AW/dsh-compute-lock",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "60liulin60/dsh-workspace-running-tasks",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "627666/dsh-sidebar-compact-macos",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "64511982lin-hash/dsh-swap-enter",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "645214/dsh-drag-settings",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "654970/dsh-typing-studio",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "66-zhimeng/dsh-chart-lab",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "68110923/dsh-plugin-mobile-ux",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "6shenhonghong9/dsh-startup-screen",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "7632-10-2/dsh-session-sidebar",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "764475881/dsh-chat-width",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "777676773/dsh-clipboard-history-ukui",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "777676773/dsh-memo",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "777wtmsb/dsh-choice-buttons",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "777wtmsb/dsh-keep-top",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "778672151/dsh-session-turn-eta",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "7AAAAAH/dsh-restart-app",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "7Andrew-Chu/dsh-todolist",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "7gzgn/dsh-my-plugins",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "822376583-hub/dsh-works-gallery",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "862287884-alt/dsh-month-timer",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "879745uhjun/dsh-approval-zh",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "879745uhjun/dsh-notepad",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "879745uhjun/dsh-session-quickbar",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "879745uhjun/dsh-sidebar-pin",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "9426Haruka/dsh-markdown-live",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "978064659/dsh-restart-button",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "a-big-fish/dsh-vice-timeline",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "A-pei-lun/intelligent-ui#dsh",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "a1073097082/dsh-model-search",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "a903067276-rgb/dsh-file-mentions",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "a903067276-rgb/dsh-hud",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "a903067276-rgb/dsh-plan-switch",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "a958946359/dsh-wujie-canvas",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "aadmin61-design/dsh-selection-chat",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Aafff623/dsh-callout",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Aafff623/dsh-keyboard-manager",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "aaron999-h/dsh-restart-account",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "aaron999-h/dsh-screenshot",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AaronOhO/dsh-plugin-selection-comments",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AaronOhO/dsh-plugin-wenkai-font",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "aazurt/dsh-team-quick-bar",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "abalika/dsh-mode-switch",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "abbccdd/dsh-panel-tint",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "acdsh4869/dsh-deepseek-web-relay",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "ACGsu/dsh-sidebar-panel-fold",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AD199-gif/dsh-nav-tidy",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "ADBdad/dsh-agent-preset-switch-ui",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "adcx222/dsh-enhance-prompt",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "addie-ace/dsh-livebench-rankings",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AdilAlmahmoud/dsh-rtl-chat",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Admilkk/dsh-sidechat",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "adrian-atlas/dsh-avatar-balance",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Aealen/dsh-coding-workspace",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AeolusJack/d01-suite",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "afawfawffaf/dsh-plugin-lx-music",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "afeiaswell/dsh-doubao-pet",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "afeiaswell/dsh-hkm",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Agelei19/dsh-ai-daily",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AGQXA/dsh-go-whale-widget-gqxported",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "ags-neto/dsh-status-telemetry",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Ai-design-001/-DSH_mod-",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Aicksion/dsh-clean-desktop-shell-pro",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AiCoderChenweishi/dsh-workspace-topbar",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AikawaNaya/dsh-agents-md-editor",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Aily-DSH/dsh-quick-chat",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Aily-DSH/dsh-sidebar-tab-close",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AIMentalModel/prompt-manager",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AIpRoBuilder/FlowX#deepseek-harness-flowx",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "airainal/dsh-draft-attachments",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AK-blank/dsh-plugin-offpeak-badge",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "ak471220/dsh-snowbreak-vow",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AKIRACOD/dsh-drag-and-drop",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Akiyuki1130/dsh-observer",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "akizono/dsh-settings-resize",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "aklnaaw/dsh-xiaoke-widget",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AKS1st/dsh-sysmon",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AL1ghtm3ter/dsh-right-click-menu",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AlannerFranklin/dsh-cutout-pet",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "alba-felix/dsh-clip-temp",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "alei37/dsh-weaveflow",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AliceLJY/dsh-thumb",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "ALICExhcm/dsh-transcript-turbo",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AlienwareBoy/dsh-stage-chat",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "alingalingling/ui-status-label",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "ALIve114514awa/dsh-prompt-optimizer",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AllenSun0911/dsh-kunpeng-bg",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "almazom/dsh-needs-attention-sidebar",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Alone-show/dsh-quick-keys",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AloneFu/dsh-calendar-plugin",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AlseFum/dsh-pluginlet",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "altamkp/dsh-middle-click",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "an-an-618/dsh-hook-followup",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "an-an-618/dsh-intelligent-ui",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "androidly/dsh-restart-control",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "andy-ax/dsh-turn-pins",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "andychengege/dsh-andy-workbench",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "angls4/dsh-window-drag",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "anitman/dsh-plugin-video-player",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "ankesu/dsh-live2d-pet",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Anna-la/dsh-simplify",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "anonamerjaxon-dev/dsh-model-grid",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AnthonyMura/dsh-system-monitor",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "anye-99/dsh-next-step-suggest",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "aooom4/dsh-qq-dice",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AppliedYuu/dsh-WallpaperAndCost",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AprilCrystal/dsh-client-ui-font-scale",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AprilCrystal/dsh-client-ui-gpt-helper",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Arc-huangjingtong/dsh-restart",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Archaofan/dsh-source-deck",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "arcnapan/dsh-chat-answer-anchor",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "ardesp0630/dsh-continue-button",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "ardesp0630/dsh-work-progress",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Ariakage/dsh-claude-effort-slider",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "ArimaKana-Akane/dsh-whale-tools",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "ARustamA/dsh-strata-monitor",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Arvin-work/dsh-plugin-file-annotate",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "asfre/dsh-mcp-global-manager",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "ashuai365/dsh-plugin-antou",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "asots/dsh-longsession",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "astelirons-ai/dsh-local-monitor",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Asterlyra/dsh-panel-organizer",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AstralHorizon4/dsh-shared-reading",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "asukasec/dsh-message-preview",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Asza-other/dsh-narrator",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "atattier/local-model-speedtest",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Atreides-Jimmy/dsh-ssh-mount",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "atrestandbed-bot/dsh-agents-viewer",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "attackscat/dsh-typing-fx",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "aug-245/dsh-plugin-market-entry",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AumiSatori/dsh-ui-beautify",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Aurora-5735/dsh-prompt-refine",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Austrust/dsh-performance",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "automagik-si/automagik#locale-pt-br-dsh",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AvenYQ/dsh-clipforge",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AvenYQ/dsh-quiet",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AvenYQ/dsh-rigui",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AvenYQ/dsh-vellum",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AvigatorC/dsh-conversation-width",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "awaYFawa/dsh-plugins-folders",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "awecsfgvs/dsh-win-topmost",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "ay27/dsh-cmd-enter-send",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "ayachinene285/dsh-composer-resize",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "ayahunter/dsh-trail#bundle",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "ayingQAQ/dsh-web-launcher",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "azkbzxf/dsh-vscode-scrollbar",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "AzureSkyHuHu/dsh-chinese-mode-modern",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Azusa-299/dsh-ba-click-fx",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "B612wang/dsh-ui-transparency",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Bacon-01/desktop-pilot",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "bagpipe1289/dsh-paperflight#plugin",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Bai-2008/dsh-better-panel",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "BaiGang/dsh-bots-team",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "BaihaiMianbaofang/dsh-liangdeng",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "baiqiuzhang/dsh-todo-float-ball-plus",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "baisama-cloud/dsh-composer-history",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Baisbt/dsh-GreaterClarity-plugin",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "balue8246-maker/dsDragPasteALL",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Bao-qing/dsh-markdown-craft",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "BaoBao1996121/dsh-huaci-pinglun",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "BaoBao1996121/dsh-restart-ui",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Bbbzhao/dsh-chat-export",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "BDES23/dsh-claude-widget",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "BeanPaste233/dsh-interaction-optimize",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "BearingSteel/dsh-enter-newline",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "BearingSteel/dsh-inline-download",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "bearjew77-design/dsh-plugin-paste-path",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "BEAVER-fishcake/dsh-model-source-picker",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Beeasy-L/DSH-plugin-market#dsh-plugin-categorized",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Beeasy-L/DSH-plugin-market#dsh-qq-panel",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Beership/dsh-download-progress",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "BEIDAOU/dsh-boot-animation-custom",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "BestQ-A/dsh-session-tree",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "bigbigman-001/dsh-quote-to-composer",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "bigfatorangecatjohn/opening-free-0.21.0#dsh-opening",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "bilbillm/dsh-steam-startup-animation",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "bill9109/dsh-drag-and-drop",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "Billshimmer/dsh-next-prompt-suggestion",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "bingomu/图片缩放查看器（dsh-image-zoom）",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "bingomu/便签墙（dsh-sticky-wall）",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    },
+    {
+      "id": "bingying-project/dsh-provider-model-switcher",
+      "reason": "官方索引格式只接受 npm 或固定提交的 Git 源"
+    }
+  ]
+}

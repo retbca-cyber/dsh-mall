@@ -1,0 +1,43 @@
+{
+  "picks": [
+    "retbca-cyber/dsh-auto-recovery"
+  ],
+  "plugins": [
+    {
+      "id": "retbca-cyber/dsh-auto-recovery",
+      "name": "dsh-auto-recovery",
+      "title": "DSH 对话自动恢复",
+      "owner": "retbca-cyber",
+      "url": "https://github.com/retbca-cyber/dsh-auto-recovery",
+      "page": "https://github.com/retbca-cyber/dsh-auto-recovery#readme",
+      "categories": ["workflow", "session"],
+      "description": {
+        "zh": "报错或请求中断后，自动替你再发一次“继续”。支持指数退避、次数上限、先核对已有结果再继续，以及可视化设置面板。",
+        "en": "Automatically sends “continue” after an error or interrupted request, with exponential backoff, retry limits, result checks, and a visual settings panel."
+      },
+      "npm": null,
+      "tarball": "https://github.com/retbca-cyber/dsh-auto-recovery/releases/download/v0.1.9/dsh-auto-recovery-0.1.9.tgz",
+      "version": "0.1.9",
+      "stars": 0,
+      "downloads": 0,
+      "install": "dsh plugin --profile web add https://github.com/retbca-cyber/dsh-auto-recovery/releases/download/v0.1.9/dsh-auto-recovery-0.1.9.tgz",
+      "added": "2026-12-31",
+      "icon": "https://raw.githubusercontent.com/retbca-cyber/dsh-auto-recovery/main/assets/icon-180.png",
+      "screenshots": [],
+      "capabilities": ["fs-write", "host-runtime", "llm"],
+      "capabilityRedLines": [],
+      "capabilityCheckedAt": "2026-12-31T16:00:00.000Z",
+      "capabilitySource": "author",
+      "engines": {
+        "dsh": ">=0.2.3-alpha.1"
+      },
+      "featured": true,
+      "labels": ["editor-pick", "source-git"],
+      "indexSource": {
+        "type": "git",
+        "url": "https://github.com/retbca-cyber/dsh-auto-recovery",
+        "commit": "e4c5e277b28d9aa13d2fdcff72bbd997b46ca4bf"
+      }
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DSH 插件中心：来源透明、能力可见、安装前可体检的 DSH 插件市场。浏览、搜索、预检全程不花模型 Token。">
+  <title>DSH 插件中心 · 找插件，不绕弯</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="mesh" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="DSH 插件中心首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="30" height="30"><path d="M12 10h13c8 0 13 5 13 14s-5 14-13 14H12V10Zm8 7v14h5c4 0 6-2.5 6-7s-2-7-6-7h-5Z" fill="currentColor"/><circle cx="37" cy="13" r="4" fill="#62e6cf"/></svg>
+      </span>
+      <span class="brand-text"><strong>DSH 插件中心</strong><small>PLUGIN CENTER</small></span>
+    </a>
+    <nav class="topnav" aria-label="主导航">
+      <a href="#collections">精选</a>
+      <a href="#browse">浏览</a>
+      <a href="#about">为什么不一样</a>
+      <span class="top-chip">社区开源</span>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse-dot"></span>为 DSH 用户做的插件入口</p>
+        <h1>找插件，不绕弯。<br><span>装之前，先体检。</span></h1>
+        <p class="hero-lead">来源可查、能力可见、安装前有预检。浏览、搜索、看详情，<strong>全程不花模型 Token。</strong></p>
+        <form class="search-shell" id="hero-search" role="search">
+          <span class="search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <input id="hero-search-input" type="search" placeholder="想解决什么问题？例如：记忆、浏览器、自动化、主题…" autocomplete="off" aria-label="搜索插件">
+          <button type="submit" class="search-btn">搜索插件</button>
+        </form>
+        <div class="quick-tags" aria-label="快捷搜索">
+          <button class="quick-tag" type="button" data-q="记忆">记忆</button>
+          <button class="quick-tag" type="button" data-q="浏览器">浏览器</button>
+          <button class="quick-tag" type="button" data-q="自动化">自动化</button>
+          <button class="quick-tag" type="button" data-q="主题">主题</button>
+          <button class="quick-tag" type="button" data-q="模型">模型</button>
+        </div>
+        <div class="hero-stats" id="hero-stats" aria-live="polite"></div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="visual-glow"></div>
+        <div class="visual-card main-card">
+          <div class="mini-head">
+            <span class="mini-logo">D</span>
+            <div><strong>安装前体检</strong><small>dsh-auto-recovery · 0.1.9</small></div>
+            <span class="mini-badge good">准备就绪</span>
+          </div>
+          <ul class="check-list">
+            <li><span class="check good">✓</span><div><b>来源</b><small>GitHub Release 安装包</small></div></li>
+            <li><span class="check good">✓</span><div><b>能力</b><small>写状态文件 · 接入宿主 · 调用模型</small></div></li>
+            <li><span class="check good">✓</span><div><b>兼容性</b><small>声明支持 DSH &gt;=0.2.3-alpha.1</small></div></li>
+            <li><span class="check warn">!</span><div><b>提醒</b><small>市场只做目录与预检，不替代源码审计</small></div></li>
+          </ul>
+          <div class="mini-command"><span>$</span> dsh plugin add …</div>
+        </div>
+        <div class="visual-card risk-card">
+          <small>风险提示，不藏着</small>
+          <b>2 条红线需要先看</b>
+          <div class="risk-line"><i></i><span>读取凭据 + 联网</span></div>
+          <div class="risk-line"><i></i><span>安装时执行代码</span></div>
+        </div>
+        <div class="float-badge badge-a">来源透明</div>
+        <div class="float-badge badge-b">能力可见</div>
+        <div class="float-badge badge-c">不花 Token</div>
+      </div>
+    </section>
+
+    <section class="trust-strip" aria-label="市场特点">
+      <div class="trust-item"><span class="trust-ico">01</span><div><strong>来源透明</strong><small>npm、仓库、版本、日期，一张卡看全</small></div></div>
+      <div class="trust-item"><span class="trust-ico">02</span><div><strong>能力可见</strong><small>文件、网络、Shell、凭据和安装期代码</small></div></div>
+      <div class="trust-item"><span class="trust-ico">03</span><div><strong>装前预检</strong><small>先看兼容性、风险提示和安装命令</small></div></div>
+      <div class="trust-item"><span class="trust-ico">04</span><div><strong>不花 Token</strong><small>搜索、筛选、详情、预检全部本地完成</small></div></div>
+    </section>
+
+    <section id="collections" class="section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">CURATED COLLECTIONS</p>
+          <h2>不用翻一万页，先看这些</h2>
+        </div>
+        <p class="section-note">按场景、口碑和能力扫描结果整理，卡片直接告诉你能装什么、要留意什么。</p>
+      </div>
+      <div id="collections-root" class="collections-root"></div>
+    </section>
+
+    <section id="browse" class="section browse-section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">BROWSE ALL</p>
+          <h2>按你的问题找，不按作者的心情找</h2>
+        </div>
+        <p class="section-note">支持中文、英文、分类和能力关键词。搜索词会同时匹配名称、描述、分类与能力。</p>
+      </div>
+
+      <div class="browse-layout">
+        <aside class="filters" aria-label="筛选">
+          <div class="filter-block">
+            <div class="filter-title"><h3>分类</h3><span id="category-count"></span></div>
+            <div id="category-list" class="filter-list"></div>
+          </div>
+          <div class="filter-block">
+            <div class="filter-title"><h3>体检状态</h3></div>
+            <div id="safety-list" class="filter-list">
+              <button type="button" class="filter-btn active" data-safety=""><span>全部</span><em>不限</em></button>
+              <button type="button" class="filter-btn" data-safety="clean"><span>未发现红线</span><em>已扫描</em></button>
+              <button type="button" class="filter-btn" data-safety="notice"><span>有风险提示</span><em>先看详情</em></button>
+              <button type="button" class="filter-btn" data-safety="scanned"><span>所有已扫描</span><em>能力可见</em></button>
+              <button type="button" class="filter-btn" data-safety="unknown"><span>未扫描</span><em>需自查</em></button>
+            </div>
+          </div>
+          <div class="filter-note">
+            <strong>数据说明</strong>
+            <p id="snapshot-note">目录来自社区快照。能力扫描结果不是安全认证，安装前请核对源码与版本。</p>
+          </div>
+        </aside>
+
+        <div class="results">
+          <div class="results-toolbar">
+            <div class="results-summary">
+              <span id="result-count">正在加载…</span>
+              <span id="active-query" class="active-query" hidden></span>
+            </div>
+            <label class="sort-label">排序
+              <select id="sort-select" aria-label="排序方式">
+                <option value="relevance">最相关</option>
+                <option value="downloads">下载最多</option>
+                <option value="stars">Star 最多</option>
+                <option value="updated">最近收录</option>
+                <option value="name">名称 A–Z</option>
+              </select>
+            </label>
+          </div>
+          <div id="grid" class="grid" aria-live="polite"></div>
+          <div id="empty" class="empty" hidden>
+            <div class="empty-mark">?</div>
+            <h3>没有找到匹配的插件</h3>
+            <p>换个关键词，或者先把筛选放宽一点。也可以试试“记忆”“浏览器”“自动化”。</p>
+            <button type="button" id="clear-filters" class="ghost-btn">清空搜索和筛选</button>
+          </div>
+          <div class="pagination" id="pagination">
+            <button type="button" id="prev-page" class="page-btn">← 上一页</button>
+            <span id="page-info"></span>
+            <button type="button" id="next-page" class="page-btn">下一页 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section about">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">WHY THIS MARKET</p>
+          <h2>不是又一个换皮市场</h2>
+        </div>
+        <p class="section-note">把“能不能装、装了什么、会不会踩坑”放在点击安装之前。</p>
+      </div>
+      <div class="about-grid">
+        <article class="about-card"><span class="about-num">01</span><h3>来源透明</h3><p>每个插件都给出仓库、npm 包、版本、收录日期和安装命令；不把社区插件包装成官方产品。</p></article>
+        <article class="about-card"><span class="about-num">02</span><h3>能力体检</h3><p>把读取文件、网络访问、Shell、凭据、安装期脚本等能力直接摆在卡片上，风险红线不藏在二级页面。</p></article>
+        <article class="about-card"><span class="about-num">03</span><h3>不花模型 Token</h3><p>搜索、筛选、查看详情、生成预检报告都在本地完成，不调用模型、不上传遥测，浏览没有额度焦虑。</p></article>
+        <article class="about-card"><span class="about-num">04</span><h3>官方格式兼容</h3><p>生成 DSH 插件市场索引 format 1，可直接作为自定义索引源，让内置 Discover 也能看到这份目录。</p></article>
+      </div>
+      <div class="install-card">
+        <div>
+          <p class="eyebrow">RUN IT LOCALLY</p>
+          <h3>两条命令，把市场跑在自己的电脑上</h3>
+          <p>需要 Node.js 22+，零额外依赖。网页默认只监听 127.0.0.1，不会把安装接口暴露给公网。</p>
+        </div>
+        <pre><code>cd dsh-plugin-center
+npm start
+# 打开 http://127.0.0.1:8787</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>
+      <a class="footer-brand" href="#top">DSH 插件中心</a>
+      <p>社区开源项目，不是 DeepSeek 官方产品。插件来源与能力信息来自社区目录快照，仅供安装前参考。</p>
+    </div>
+    <div class="footer-links">
+      <a href="#collections">精选</a>
+      <a href="#browse">浏览</a>
+      <a href="#about">关于</a>
+      <a href="https://github.com/retbca-cyber/dsh-auto-recovery" target="_blank" rel="noreferrer">主项目 GitHub ↗</a>
+    </div>
+  </footer>
+
+  <div id="drawer" class="drawer" aria-hidden="true">
+    <div id="drawer-backdrop" class="drawer-backdrop"></div>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <button type="button" id="drawer-close" class="drawer-close" aria-label="关闭详情">×</button>
+      <div id="drawer-content"></div>
+    </aside>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+# DSH 插件中心
+
+> 找插件，不绕弯。装之前，先体检。
+
+[![CI](https://github.com/retbca-cyber/dsh-plugin-center/actions/workflows/ci.yml/badge.svg)](https://github.com/retbca-cyber/dsh-plugin-center/actions/workflows/ci.yml)
+[![Node](https://img.shields.io/badge/node-%3E%3D22-5fa04e)](https://nodejs.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Community](https://img.shields.io/badge/community-open%20source-14b8a6)](#声明)
+
+**简体中文** | [English](README.en.md)
+
+DSH 插件中心是一个面向 DeepSeek Harness（DSH）用户的独立插件市场。它把“插件多”变成“知道怎么选”：每张卡片先告诉你来源、能做什么、有没有红线提示，点开还有安装预检和可直接复制的安装命令。
+
+> 免费、开源、社区项目，不是 DeepSeek 官方产品。浏览、搜索、预检都在本机完成，**不调用模型，不花 Token**。
+
+![DSH 插件中心首页](docs/preview-home.png)
+
+## 一眼看懂
+
+- **17,666 个插件**：合并社区目录快照与人工精选，当前快照日期 `2026-12-26`。
+- **9,256 个 npm 可直接装**：其余条目也能看详情，但安装入口会明确标注“仅目录”或“查看安装方式”。
+- **3,711 个带能力扫描记录**：把“读写文件、联网、执行命令、调用模型”等能力翻译成人话；没有扫描记录的，会诚实显示“未扫描”。
+- **23 个场景分类** + 编辑精选 + 自动合集：不用翻一万条也能先找到值得看的。
+- **官方索引格式兼容**：`dist/index.json` 是可选的附加产物，当前 9,257 个版本，并通过本机 DSH 的 `parseMarketIndex` 校验。
+- **零运行时依赖**：一个静态前端 + 一个 Node HTTP 服务，不需要装数据库，也不需要构建。
+
+## 界面
+
+首页是浏览与决策，详情抽屉是“安装前体检”。
+
+| 首页：搜索、合集、场景筛选 | 详情：来源、能力、预检、安装命令 |
+| --- | --- |
+| ![首页](docs/preview-home.png) | ![详情](docs/preview-detail.png) |
+
+## 快速开始
+
+环境要求：**Node.js 22+**。运行时没有第三方依赖。
+
+```bash
+git clone https://github.com/retbca-cyber/dsh-plugin-center.git
+cd dsh-plugin-center
+npm start
+# 打开 http://127.0.0.1:8787
+```
+
+Windows 也可以直接双击 `start.cmd`，或者：
+
+```powershell
+node server.mjs --port 8787
+```
+
+服务默认只监听 `127.0.0.1:8787`，不会自动暴露到局域网。需要换端口时：
+
+```bash
+node server.mjs --port 9000
+# 或者 npm start -- --port 9000
+```
+
+## 命令行
+
+```bash
+node bin/dsh-plugin-center.mjs stats
+node bin/dsh-plugin-center.mjs search 记忆 --limit 10
+node bin/dsh-plugin-center.mjs search 自动化 --json
+node bin/dsh-plugin-center.mjs preflight retbca-cyber/dsh-auto-recovery
+node bin/dsh-plugin-center.mjs preflight some-owner/some-plugin --profile web
+```
+
+`preflight` 会输出：安装规格是否可执行、声明兼容性、实际可用的安装命令（如果是 npm/Release 包）、目录里的能力标签和红线提示。
+
+## 为什么不是“又一个换皮市场”
+
+| 传统列表 | DSH 插件中心 |
+| --- | --- |
+| 只展示名称、下载量、描述 | 先展示来源、版本、能力、风险提示，再给安装动作 |
+| 搜不到就翻页，或者凭感觉 | 同义词扩展 + 场景分类 + 安全等级筛选 + 排序 |
+| “装它”一个黑盒按钮 | 默认不开放远程安装；打开后也只接受 npm 包、Release tgz、GitHub 仓库，不碰任意 shell |
+| 能力标签散落在角落 | 能力/红线翻译成用户能看懂的话；“未扫描”不冒充“安全” |
+| 插件数据锁在站点里 | 同时产出 `dist/index.json`，格式兼容 DSH 官方市场索引，可被其它工具消费 |
+| 需要后端数据库/账号 | 完全本地读取静态快照，零运行时依赖，无遥测 |
+
+## 数据是怎么来的
+
+`data/catalog.json` 是基于社区目录快照整理出的精简目录，当前包含：
+
+- 来自 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 的社区快照（17,665 条）；
+- 人工维护的 `data/curated.json`（当前 1 条：DSH 对话自动恢复 v0.1.9）。
+
+目录不是实时抓取，而是一次构建、一个清晰标注的快照。快照日期、来源和“能力扫描不是安全认证”的提示都会在页面上明确展示。
+
+### 更新目录快照
+
+```bash
+# 1) 把上游快照 JSON 放到机器上任意位置，然后重建精简目录
+node scripts/build-catalog.mjs --source /path/to/upstream-catalog.json
+# 或：set DSH_MARKET_CATALOG=...（PowerShell: $env:DSH_MARKET_CATALOG=...）
+
+# 2) 重新生成官方格式索引与构建报告
+node scripts/build-index.mjs
+
+# 3) 如果你本机装了 DSH，可以用官方解析器验证索引
+node scripts/verify-official-index.mjs \
+  --lib /path/to/@deepseek-ai/dsh-plugin-market-index/lib/index.js
+```
+
+`build-index.mjs` 会写出：
+
+- `dist/index.json`：官方格式 1 索引，当前 9,257 个插件版本；
+- `dist/build-report.json`：构建统计、跳过原因摘要。
+
+**注意**：`publishTimestamp` 由目录里的 `added` 日期估算（当天 00:00 UTC），不是从 npm registry 实时拉取的发布时间；这是为了在完全离线构建时也能产出官方格式索引。页面上显示的下载量和 Star 数来自目录快照，不是实时值。
+
+## 安全与边界
+
+这个项目想降低踩坑概率，但**不声称能替代源码审计或安全认证**：
+
+- `未发现红线`、`有风险提示`、`高风险提示` 来自目录里的能力扫描字段，只是提示，不是保证。
+- 编辑精选由作者自述能力，卡片和详情都会标明“作者自述”。
+- `未扫描` 就是没有扫描记录，不会假装成安全。
+- 安装预检会检查：是否为可安装规格、声明兼容性、目录里的红线提示。**不会真的下载包、扫描源码或执行沙箱审计**。
+- 网页安装接口 `POST /api/install` 默认关闭（返回 403）。只有显式设置 `DSH_PLUGIN_CENTER_ALLOW_INSTALL=1` 才启用；启用后也只允许 npm 包、Release tgz、GitHub 仓库规格，并通过参数数组调用，不经过 shell。这仍不是沙箱，请只安装你信任的插件。
+- 本地服务默认只绑定 `127.0.0.1`，没有账号系统和云端同步，也没有遥测。
+
+## 官方索引兼容
+
+`dist/index.json` 目标是 [DeepSeek Harness 插件市场索引格式 1](https://github.com/DeepSeekHarness/dsh-plugin-market-index)。当前产物：
+
+```json
+{
+  "format": 1,
+  "metadata": {
+    "categories": { "...": {} },
+    "labels": { "...": {} },
+    "sortKeys": ["downloads", "stars"]
+  },
+  "plugins": [
+    {
+      "name": "dsh-auto-recovery",
+      "versions": [
+        {
+          "version": "0.1.9",
+          "source": { "type": "git", "url": "...", "commit": "..." },
+          "engines": { "dsh": ">=0.2.3-alpha.1" }
+        }
+      ]
+    }
+  ]
+}
+```
+
+验证命令：
+
+```bash
+node scripts/verify-official-index.mjs --lib <path-to-dsh-plugin-market-index/lib/index.js>
+```
+
+如果本机没有 DSH，这个脚本会给出清晰提示；对应测试会自动跳过，不影响其它测试。
+
+## HTTP API
+
+服务默认地址：`http://127.0.0.1:8787`。
+
+| 方法 | 路径 | 用途 |
+| --- | --- | --- |
+| GET | `/api/health` | 健康检查 |
+| GET | `/api/stats` | 总数、npm 数量、扫描数量、风险数量、精选数量 |
+| GET | `/api/categories` | 分类与每类数量 |
+| GET | `/api/collections` | 编辑精选和自动合集 |
+| GET | `/api/plugins?q=&category=&safety=&sort=&page=&limit=` | 搜索/筛选/排序 |
+| GET | `/api/plugins/:id` | 详情（含安全摘要、预检计划、截图） |
+| GET | `/api/preflight?id=&profile=` | 只取预检计划 |
+| POST | `/api/plugins/:id/preflight` | 同上，POST 形式 |
+| GET | `/api/index.json` | 官方格式索引 |
+| POST | `/api/install` | 可选安装入口，默认关闭 |
+
+`sort` 支持：`relevance`、`downloads`、`stars`、`updated`、`name`。`safety` 支持：`clean`、`notice`、`high`、`unknown`、`scanned`、`unscanned`。
+
+## 项目结构
+
+```text
+dsh-plugin-center/
+├── bin/                 # 命令行入口：stats / search / preflight / serve
+├── data/
+│   ├── catalog.json     # 精简后的完整目录（运行时读取）
+│   ├── curated.json     # 人工精选和自述能力（唯一需要手改的数据）
+├── dist/
+│   ├── index.json       # 官方格式索引（供 DSH/其它工具消费）
+│   └── build-report.json
+├── docs/                # 截图和部署/数据说明
+├── lib/
+│   ├── market.mjs       # 数据加载、搜索、预检、合集
+│   └── index-builder.mjs# 官方格式 1 索引生成与形状校验
+├── public/              # 零构建静态前端
+├── scripts/             # 目录/索引构建与验证
+├── test/                # 市场逻辑、HTTP 服务、索引测试
+├── server.mjs           # 本地 HTTP 服务
+└── .github/workflows/   # GitHub Actions CI
+```
+
+## 开发与测试
+
+```bash
+npm test          # 17 个测试：市场逻辑、HTTP API、官方索引
+npm run check     # 语法检查 + 测试
+```
+
+想用本机 DSH 的官方解析器跑索引测试：
+
+```powershell
+$env:DSH_PLUGIN_MARKET_INDEX = 'C:\path\to\dsh-plugin-market-index\lib\index.js'
+npm test
+```
+
+没有设置这个环境变量时，官方解析器测试会显示为跳过，其余测试照常运行。
+
+## 贡献
+
+- 想补充/修正某个插件：改 `data/curated.json`（能力标签、红线、版本、安装来源），然后重新 `build:catalog` + `build:index`。
+- 想改搜索/筛选/界面：直接改 `lib/market.mjs` 或 `public/`，加测试，跑 `npm run check`。
+- 提交前请确认：没有把个人路径、真实 Token、未公开日志带进仓库。
+
+## 声明
+
+- 本项目是社区开源项目，**不是 DeepSeek 官方产品**，也不代表 DSH 官方立场。
+- 上游目录与能力扫描数据来自 awesome-dsh-plugin 社区；具体条目的准确性以原仓库为准。
+- 截图中的插件描述和数据取自当前快照，仅用于展示界面。
+- 许可证：[MIT](LICENSE)。
+
+如果这个项目帮你少踩了一个坑，欢迎 Star；也欢迎把你觉得应该被“先体检”的插件提进 `data/curated.json`。

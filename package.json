@@ -1,0 +1,54 @@
+{
+  "name": "dsh-plugin-center",
+  "version": "0.1.0",
+  "description": "DSH 插件中心：来源透明、能力可见、安装前可体检的 DSH 插件市场。",
+  "type": "module",
+  "license": "MIT",
+  "author": "retbca-cyber",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/retbca-cyber/dsh-plugin-center.git"
+  },
+  "homepage": "https://github.com/retbca-cyber/dsh-plugin-center#readme",
+  "bugs": {
+    "url": "https://github.com/retbca-cyber/dsh-plugin-center/issues"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "plugin-marketplace",
+    "plugin-index",
+    "awesome-dsh-plugin"
+  ],
+  "bin": {
+    "dsh-plugin-center": "./bin/dsh-plugin-center.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "preview": "node bin/dsh-plugin-center.mjs serve",
+    "build:catalog": "node scripts/build-catalog.mjs",
+    "build:index": "node scripts/build-index.mjs",
+    "build": "node scripts/build-index.mjs",
+    "verify:index": "node scripts/verify-official-index.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check": "node --check server.mjs && node --check lib/market.mjs && node --check lib/index-builder.mjs && node --check public/app.js && node --test test/*.test.mjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "public",
+    "server.mjs",
+    "data",
+    "dist/index.json",
+    "dist/build-report.json",
+    "scripts",
+    "docs",
+    "start.cmd",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ]
+}

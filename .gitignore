@@ -1,0 +1,8 @@
+node_modules/
+dist/*.tgz
+dist/*.zip
+dist/.installer-stage-*/
+*.log
+.DS_Store
+.env
+.tmp/
