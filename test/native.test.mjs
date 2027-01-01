@@ -54,7 +54,7 @@ test('plugin host is served under the DSH mount prefix with same-origin framing'
   const health = await fetch(mounted.url + '/dsh-mall/api/health').then((res) => res.json());
   assert.equal(health.ok, true);
   assert.equal(health.service, 'dsh-mall');
-  assert.equal(health.version, '0.3.5');
+  assert.equal(health.version, '0.3.6');
 
   const plan = await fetch(mounted.url + '/dsh-mall/api/preflight?id=' + encodeURIComponent('dsh-market/dsh-market'));
   assert.equal(plan.status, 200);
@@ -120,7 +120,7 @@ test('host plugin registers an owner-only /dsh-mall prefix route', async () => {
   await route.handler({ url: '/dsh-mall/api/health', method: 'GET' }, allowed, { principal: { kind: 'owner' } });
   assert.equal(allowed.state.status, 200);
   assert.equal(JSON.parse(allowed.state.body).service, 'dsh-mall');
-  assert.equal(JSON.parse(allowed.state.body).version, '0.3.5');
+  assert.equal(JSON.parse(allowed.state.body).version, '0.3.6');
   for (const dispose of disposers) dispose();
 });
 
@@ -141,10 +141,16 @@ test('native client opens from the left sidebar as a real React panel, not an if
   assert.doesNotMatch(source, /setInterval\(check, 30000\)/);
   assert.match(source, /const PAGE_SIZE = 60/);
   assert.match(source, /limit: String\(PAGE_SIZE\)/);
-  assert.match(source, /className: 'dm-results'/);
   assert.match(source, /className: 'dm-card-hit'/);
-  assert.match(source, /className: 'dm-modal-backdrop'/);
-  assert.doesNotMatch(source, /dm-list-pane|dm-detail-pane/);
+  assert.match(source, /dm-card\$\{selectedId === p\.id \? ' selected' : ''\}/);
+  assert.match(source, /const \[detailOpen, setDetailOpen\] = useState/);
+  assert.match(source, /dm-main\$\{detailOpen \? ' has-detail' : ''\}/);
+  assert.match(source, /className: 'dm-detail-pane'/);
+  assert.match(source, /className: 'dm-panel-scrim'/);
+  assert.match(source, /dm-view-toggle/);
+  assert.match(source, /onClick: \(\) => \{ setSelectedId\(p\.id\); setDetailOpen\(true\) \}/);
+  assert.match(source, /items\[0\]\?\.id \?\? null/);
+  assert.doesNotMatch(source, /dm-modal-backdrop|aria-modal/);
   assert.doesNotMatch(source, /installedVersion !== p\.version/);
   assert.doesNotMatch(source, /createElement\(['"]iframe['"]|h\(['"]iframe['"]|<iframe/i);
   assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-plugin-manager'));

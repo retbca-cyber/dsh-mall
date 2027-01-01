@@ -1,6 +1,6 @@
 {
   "name": "dsh-mall",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "description": "DSH插件市场：装进 DSH 里的插件市场，来源透明、能力可见、安装前可体检，支持 DSH 原生一键安装。",
   "type": "module",
   "main": "lib/index.js",
