@@ -230,6 +230,6 @@ if (isMain) {
     }
   }
   const { url } = await startServer(options);
-  console.log(`DSH 集市已启动：${url}`);
+  console.log(`DSH插件市场已启动：${url}`);
   console.log('按 Ctrl+C 停止。');
 }

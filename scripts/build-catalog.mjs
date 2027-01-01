@@ -78,7 +78,7 @@ if (fs.existsSync(curatedPath)) {
 }
 
 const meta = {
-  name: 'DSH 集市',
+    name: 'DSH插件市场',
   slug: 'dsh-mall',
   marketVersion: pkg.version,
   source: data.source || 'awesome-dsh-plugin',

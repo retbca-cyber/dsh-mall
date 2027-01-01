@@ -47,14 +47,14 @@ test('plugin host is served under the DSH mount prefix with same-origin framing'
   assert.equal(page.headers.get('x-frame-options'), 'SAMEORIGIN');
   assert.match(page.headers.get('content-security-policy') || '', /frame-ancestors 'self'/);
   const html = await page.text();
-  assert.match(html, /DSH 集市/);
+  assert.match(html, /DSH插件市场/);
   assert.match(html, /href="styles\.css"/);
   assert.match(html, /src="app\.js"/);
 
   const health = await fetch(mounted.url + '/dsh-mall/api/health').then((res) => res.json());
   assert.equal(health.ok, true);
   assert.equal(health.service, 'dsh-mall');
-  assert.equal(health.version, '0.3.1');
+  assert.equal(health.version, '0.3.2');
 
   const plan = await fetch(mounted.url + '/dsh-mall/api/preflight?id=' + encodeURIComponent('dsh-market/dsh-market'));
   assert.equal(plan.status, 200);
@@ -113,7 +113,7 @@ test('host plugin registers an owner-only /dsh-mall prefix route', async () => {
   await route.handler({ url: '/dsh-mall/api/health', method: 'GET' }, allowed, { principal: { kind: 'owner' } });
   assert.equal(allowed.state.status, 200);
   assert.equal(JSON.parse(allowed.state.body).service, 'dsh-mall');
-  assert.equal(JSON.parse(allowed.state.body).version, '0.3.1');
+  assert.equal(JSON.parse(allowed.state.body).version, '0.3.2');
   for (const dispose of disposers) dispose();
 });
 
@@ -124,8 +124,12 @@ test('native client opens from the left sidebar as a real React panel, not an if
   assert.match(source, /inject:\s*\['slots',\s*'remote',\s*'remote:pluginManager'\]/);
   assert.match(source, /name:\s*'main'/);
   assert.match(source, /name:\s*'sidebar\.panellist'/);
-  assert.match(source, /label:\s*\(\)\s*=>\s*'DSH 集市'/);
+  assert.match(source, /label:\s*\(\)\s*=>\s*'DSH插件市场'/);
   assert.match(source, /remote\.installBundle\(/);
+  assert.match(source, /remote\.updateBundle\(/);
+  assert.match(source, /installedInfo\?\.update === 'registry'/);
+  assert.match(source, /isNewerVersion\(p\.version, installedVersion\)/);
+  assert.doesNotMatch(source, /installedVersion !== p\.version/);
   assert.doesNotMatch(source, /createElement\(['"]iframe['"]|h\(['"]iframe['"]|<iframe/i);
   assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-plugin-manager'));
 });

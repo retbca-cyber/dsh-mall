@@ -1,4 +1,4 @@
-﻿param(
+param(
   [string]$Version = ""
 )
 
@@ -35,7 +35,7 @@ foreach ($name in @("index.json", "build-report.json")) {
 }
 
 $readme = @"
-DSH 集市 v$Version 便携包
+  DSH插件市场 v$Version 便携包
 ================================
 
 环境要求：Node.js 22 或更高版本；如果本机已安装 DSH，启动脚本会自动寻找 DSH 自带的 Node。
@@ -50,7 +50,7 @@ DSH 集市 v$Version 便携包
    start.cmd -Port 9000
 
 停止：
-   关闭任务栏中最小化的 DSH Mall 控制台窗口。
+  关闭任务栏中最小化的 DSH插件市场 控制台窗口。
 
 说明：
 - 本包已经包含目录快照与官方格式索引，无需联网构建。

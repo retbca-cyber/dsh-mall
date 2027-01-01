@@ -2,7 +2,7 @@
 
 ## 总览
 
-DSH 集市分三层：
+DSH插件市场分三层：
 
 ```text
 data/curated.json ─┐

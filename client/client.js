@@ -1,5 +1,5 @@
 /**
- * DSH 集市 native client.
+ * DSH插件市场 native client.
  *
  * A real DSH panel, not an embedded web page:
  * - a `sidebar.panellist` row opens the `main` panel on the left;
@@ -225,6 +225,47 @@ window.__ModuleLoader__.load({
 
     function specOf(p) {
       return p?.preflight?.spec || p?.installSpec || null
+    }
+
+    function versionParts(value) {
+      const match = String(value || '').trim().match(/^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/)
+      if (!match) return null
+      return {
+        core: [Number(match[1]), Number(match[2]), Number(match[3])],
+        pre: match[4] ? match[4].split('.') : []
+      }
+    }
+
+    function compareVersions(left, right) {
+      const a = versionParts(left)
+      const b = versionParts(right)
+      if (!a || !b) return 0
+      for (let i = 0; i < 3; i++) {
+        if (a.core[i] !== b.core[i]) return a.core[i] > b.core[i] ? 1 : -1
+      }
+      if (!a.pre.length && !b.pre.length) return 0
+      if (!a.pre.length) return 1
+      if (!b.pre.length) return -1
+      const length = Math.max(a.pre.length, b.pre.length)
+      for (let i = 0; i < length; i++) {
+        if (a.pre[i] === undefined) return -1
+        if (b.pre[i] === undefined) return 1
+        const aNum = /^\d+$/.test(a.pre[i])
+        const bNum = /^\d+$/.test(b.pre[i])
+        if (aNum && bNum) {
+          const diff = Number(a.pre[i]) - Number(b.pre[i])
+          if (diff !== 0) return diff > 0 ? 1 : -1
+        } else if (aNum !== bNum) {
+          return aNum ? -1 : 1
+        } else if (a.pre[i] !== b.pre[i]) {
+          return a.pre[i] > b.pre[i] ? 1 : -1
+        }
+      }
+      return 0
+    }
+
+    function isNewerVersion(candidate, installed) {
+      return compareVersions(candidate, installed) > 0
     }
 
     function isSafeInstallSpec(spec) {
@@ -516,6 +557,88 @@ window.__ModuleLoader__.load({
         setReloadTick((tick) => tick + 1)
       }
 
+      const updatePlugin = async (p, installedInfo) => {
+        const title = localized(p.title) || p.name || p.id
+        const packageName = installedInfo?.name || p.npm
+        if (!remote?.updateBundle) {
+          setInstalling({ status: 'error', action: 'update', pluginId: p.id, title, message: 'DSH 插件管理服务当前不可用，请从左侧插件管理页更新。' })
+          return
+        }
+        if (!packageName || !p.version) {
+          setInstalling({ status: 'error', action: 'update', pluginId: p.id, title, message: '缺少包名或目标版本，无法更新。' })
+          return
+        }
+        let requestId
+        try {
+          requestId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `dsh-mall-${Date.now()}-${Math.random().toString(16).slice(2)}`
+        } catch {
+          requestId = `dsh-mall-${Date.now()}-${Math.random().toString(16).slice(2)}`
+        }
+        installRequestRef.current = requestId
+        setInstalling({
+          status: 'installing', action: 'update', pluginId: p.id, title,
+          version: p.version, fromVersion: installedInfo.version || '',
+          packageName, requestId
+        })
+        let result = null
+        try {
+          result = await remote.updateBundle(packageName, p.version, { requestId })
+        } catch (err) {
+          result = { ok: false, error: { code: 'operation-error', message: String(err?.message || err) } }
+        }
+        if (installRequestRef.current !== requestId) return
+        if (!result?.ok) {
+          const error = result?.error || {}
+          setInstalling({
+            status: 'error', action: 'update', pluginId: p.id, title, version: p.version || '',
+            fromVersion: installedInfo.version || '', packageName, requestId,
+            message: error.message || error.diagnostic || '更新没有完成，请查看 DSH 插件管理页的详细日志。'
+          })
+          loadInstalled()
+          return
+        }
+        const value = result.value || {}
+        const change = value.result || {}
+        const application = change.application || 'failed'
+        const pending = Array.isArray(change.pendingBuilds) ? change.pendingBuilds : []
+        if (value.step && value.step !== 'install') {
+          setInstalling({
+            status: 'error', action: 'update', pluginId: p.id, title,
+            version: p.version || '', fromVersion: value.from || installedInfo.version || '',
+            packageName, requestId, pendingBuilds: pending,
+            message: '更新尚未完成安装阶段，请到 DSH 插件管理页查看当前进度。'
+          })
+          loadInstalled()
+          return
+        }
+        if (application === 'cancelled') {
+          setInstalling({ status: 'cancelled', action: 'update', pluginId: p.id, title, fromVersion: value.from || installedInfo.version || '', version: p.version })
+          loadInstalled()
+          return
+        }
+        if (application === 'failed' || change.error) {
+          setInstalling({
+            status: pending.length ? 'blocked' : 'error', action: 'update', pluginId: p.id, title,
+            version: p.version || '', fromVersion: value.from || installedInfo.version || '',
+            packageName, requestId, pendingBuilds: pending,
+            restored: Boolean(value.restore?.application && value.restore.application !== 'failed'),
+            message: change.error?.message || change.error?.diagnostic || '更新失败，DSH 会按插件管理器的结果保留或恢复原版本。'
+          })
+          loadInstalled()
+          return
+        }
+        setInstalling({
+          status: 'done', action: 'update', pluginId: p.id, title,
+          version: change.version || value.to || p.version, fromVersion: value.from || installedInfo.version || '',
+          packageName, requestId, application,
+          restartReason: change.restartReason || '',
+          bundle: change.bundle || value.target || packageName,
+          pendingBuilds: pending
+        })
+        loadInstalled()
+        setReloadTick((tick) => tick + 1)
+      }
+
       const cancelInstall = async () => {
         const requestId = installing.requestId
         if (!requestId || !remote?.cancelInstall) return
@@ -616,21 +739,27 @@ window.__ModuleLoader__.load({
       const renderInstallAlert = (p) => {
         if (installing.status === 'idle' || installing.pluginId !== p.id) return null
         if (installing.status === 'installing') {
+          const updating = installing.action === 'update'
           return h('div', { className: 'dm-alert installing', role: 'status' },
-            h('div', { className: 'dm-alert-head' }, h('span', { className: 'dm-spinner' }), `正在安装 ${installing.title} ${installing.version ? 'v' + installing.version : ''}`),
-            h('div', { className: 'dm-alert-body' }, installing.spec),
+            h('div', { className: 'dm-alert-head' }, h('span', { className: 'dm-spinner' }), `${updating ? '正在更新' : '正在安装'} ${installing.title} ${installing.version ? 'v' + installing.version : ''}`),
+            h('div', { className: 'dm-alert-body' }, updating
+              ? `${installing.fromVersion ? 'v' + installing.fromVersion + ' → ' : ''}v${installing.version}`
+              : installing.spec),
             h('div', { className: 'dm-alert-actions' },
-              h('button', { type: 'button', className: 'dm-btn small', onClick: cancelInstall }, '取消安装')
+              h('button', { type: 'button', className: 'dm-btn small', onClick: cancelInstall }, updating ? '取消更新' : '取消安装')
             )
           )
         }
         if (installing.status === 'done') {
+          const updated = installing.action === 'update'
           const restart = installing.application === 'restart-required'
           const pending = installing.pendingBuilds?.length
           return h('div', { className: 'dm-alert done', role: 'status' },
-            h('div', { className: 'dm-alert-head' }, '安装完成', installing.version ? h('span', { className: 'dm-item-version' }, `v${installing.version}`) : null),
+            h('div', { className: 'dm-alert-head' }, updated ? '更新完成' : '安装完成', installing.version ? h('span', { className: 'dm-item-version' }, `v${installing.version}`) : null),
             h('div', { className: 'dm-alert-body' },
-              restart ? 'DSH 需要重启后才会启用这个插件。' : '已经交给 DSH 安装并启用。',
+              restart
+                ? (updated ? 'DSH 需要重启后才会启用新版本。' : 'DSH 需要重启后才会启用这个插件。')
+                : (updated ? '新版本已经交给 DSH 启用。' : '已经交给 DSH 安装并启用。'),
               pending ? ` 仍有 ${pending.length} 个构建脚本需要你在插件管理页确认。` : '',
               installing.bundle ? ` 包名：${installing.bundle}` : ''
             ),
@@ -641,17 +770,20 @@ window.__ModuleLoader__.load({
           )
         }
         if (installing.status === 'cancelled') {
+          const updated = installing.action === 'update'
           return h('div', { className: 'dm-alert', role: 'status' },
-            h('div', { className: 'dm-alert-head' }, '已取消安装'),
-            h('div', { className: 'dm-alert-body' }, '没有改动你的插件配置。'),
+            h('div', { className: 'dm-alert-head' }, updated ? '已取消更新' : '已取消安装'),
+            h('div', { className: 'dm-alert-body' }, updated ? 'DSH 会保留或恢复原版本，不会留下半装状态。' : '没有改动你的插件配置。'),
             h('div', { className: 'dm-alert-actions' }, h('button', { type: 'button', className: 'dm-btn small', onClick: () => setInstalling({ status: 'idle' }) }, '关闭'))
           )
         }
         const blocked = installing.status === 'blocked'
+        const updated = installing.action === 'update'
         return h('div', { className: `dm-alert ${blocked ? 'blocked' : 'error'}`, role: 'alert' },
-          h('div', { className: 'dm-alert-head' }, blocked ? '安装被构建脚本拦住' : '安装没有完成'),
+          h('div', { className: 'dm-alert-head' }, blocked ? (updated ? '更新被构建脚本拦住' : '安装被构建脚本拦住') : (updated ? '更新没有完成' : '安装没有完成')),
           h('div', { className: 'dm-alert-body' },
             installing.message || '请到 DSH 插件管理页查看详细原因。',
+            updated && installing.restored ? ' 已尝试恢复原版本，请在插件管理页确认。' : '',
             blocked ? ' 这些包需要在插件管理页显式批准后才能执行安装脚本。' : ''
           ),
           h('div', { className: 'dm-alert-actions' },
@@ -692,7 +824,7 @@ window.__ModuleLoader__.load({
         const installedInfo = installedMap[key] || (key !== p.name ? installedMap[p.name] : null)
         const installedVersion = installedInfo?.version || ''
         const hasInstalled = Boolean(installedInfo)
-        const updateAvailable = hasInstalled && installedVersion && p.version && installedVersion !== p.version
+        const updateAvailable = hasInstalled && installedInfo?.update === 'registry' && isNewerVersion(p.version, installedVersion)
         const spec = specOf(p)
         const installable = Boolean(p.installable && spec && isSafeInstallSpec(spec))
         const level = p.safety?.level || 'unknown'
@@ -706,7 +838,7 @@ window.__ModuleLoader__.load({
         const primaryLabel = !installable
           ? '暂无可用安装源'
           : installing.status === 'installing' && installing.pluginId === p.id
-            ? '正在安装…'
+            ? (installing.action === 'update' ? '正在更新…' : '正在安装…')
             : updateAvailable
               ? `更新到 v${p.version}`
               : hasInstalled
@@ -732,8 +864,8 @@ window.__ModuleLoader__.load({
             h('button', {
               type: 'button', className: 'dm-btn primary',
               disabled: !installable || (hasInstalled && !updateAvailable) || (installing.status === 'installing' && installing.pluginId === p.id),
-              title: !installable ? '这个条目没有可由 DSH 直接安装的包来源' : spec || '',
-              onClick: () => installPlugin(p)
+              title: !installable ? '这个条目没有可由 DSH 直接安装的包来源' : updateAvailable ? `${installedInfo.name || p.npm}@${p.version}` : spec || '',
+              onClick: () => updateAvailable ? updatePlugin(p, installedInfo) : installPlugin(p)
             }, installing.status === 'installing' && installing.pluginId === p.id ? h('span', { className: 'dm-spinner' }) : null, primaryLabel),
             hasInstalled || installing.status === 'blocked' ? h('button', { type: 'button', className: 'dm-btn', onClick: openManager }, '打开插件管理') : null,
             repo ? h('a', { className: 'dm-btn', href: repo, target: '_blank', rel: 'noopener noreferrer' }, '打开仓库') : null
@@ -803,8 +935,8 @@ window.__ModuleLoader__.load({
           h('div', { className: 'dm-brand' },
             h('span', { className: 'dm-brand-mark' }, h(MallGlyph, { size: 18 })),
             h('span', { className: 'dm-brand-text' },
-              h('span', { className: 'dm-brand-title' }, 'DSH 集市'),
-              h('span', { className: 'dm-brand-sub' }, 'PLUGIN MALL')
+              h('span', { className: 'dm-brand-title' }, 'DSH插件市场'),
+              h('span', { className: 'dm-brand-sub' }, 'PLUGIN MARKET')
             )
           ),
           h('div', { className: 'dm-search' },
@@ -873,13 +1005,13 @@ window.__ModuleLoader__.load({
         const offMain = ctx.slots.register({
           name: 'main',
           key: PANEL_ID,
-          label: () => 'DSH 集市'
+          label: () => 'DSH插件市场'
         }, () => h(MallPanel, { remote, onOpenManager: openManager }))
         const disposeRow = ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
           name: 'sidebar.panellist',
           id: PANEL_ID,
           order: 0,
-          label: () => 'DSH 集市'
+          label: () => 'DSH插件市场'
         }, (owner = {}) => h(MallGlyph, { size: owner.size ?? 16 })))
         return () => {
           try { if (typeof offMain === 'function') offMain() } catch (error) { console.warn('[dsh-mall] main dispose failed', error) }

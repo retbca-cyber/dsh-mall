@@ -57,7 +57,7 @@ test('official index is served as JSON', async () => {
 test('web shell, assets, and categories are available', async () => {
   const html = await fetch(instance.url + '/');
   assert.equal(html.status, 200);
-  assert.match(await html.text(), /DSH 集市/);
+  assert.match(await html.text(), /DSH插件市场/);
   const css = await fetch(instance.url + '/styles.css');
   assert.equal(css.status, 200);
   assert.match(css.headers.get('content-type') || '', /text\/css/);
