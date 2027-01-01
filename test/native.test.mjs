@@ -1,0 +1,117 @@
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { installSpecForPlugin, loadMarket } from '../lib/market.mjs';
+import hostPlugin from '../lib/index.js';
+import { startServer } from '../server.mjs';
+
+let mounted;
+before(async () => {
+  mounted = await startServer({ port: 0, host: '127.0.0.1', basePath: '/dsh-mall' });
+});
+after(async () => { if (mounted) await mounted.close(); });
+
+test('install specs accept only one safe DSH install target', () => {
+  assert.equal(installSpecForPlugin({ npm: '@scope/pkg', version: '1.2.3' }), '@scope/pkg@1.2.3');
+  assert.equal(installSpecForPlugin({ npm: 'plain', version: null }), 'plain');
+  assert.equal(installSpecForPlugin({ tarball: 'https://example.com/a-1.0.0.tgz' }), 'https://example.com/a-1.0.0.tgz');
+  assert.equal(installSpecForPlugin({ install: 'dsh plugin --profile web add github:owner/repo' }), 'github:owner/repo');
+  assert.equal(installSpecForPlugin({ install: 'dsh plugin --profile web add @scope/name@2.0.0' }), '@scope/name@2.0.0');
+  assert.equal(installSpecForPlugin({ install: 'dsh plugin --profile web add plain-package' }), 'plain-package');
+  assert.equal(installSpecForPlugin({ install: 'dsh plugin --profile web add https://example.com/pkg.tgz' }), 'https://example.com/pkg.tgz');
+  assert.equal(installSpecForPlugin({ install: 'dsh plugin --profile web add -w "https://example.com/pkg.tgz"' }), null);
+  assert.equal(installSpecForPlugin({ install: 'dsh plugin --profile web add foo; rm -rf /' }), null);
+  assert.equal(installSpecForPlugin({ install: 'dsh plugin --profile web add foo bar' }), null);
+  assert.equal(installSpecForPlugin({ install: 'dsh plugin --profile web add http://example.com/pkg.tgz' }), null);
+  assert.equal(installSpecForPlugin({}), null);
+});
+
+test('preflight carries native install metadata without changing the command', () => {
+  const market = loadMarket();
+  const plan = market.preflight('retbca-cyber/dsh-auto-recovery', { profile: 'desktop' });
+  assert.equal(plan.profile, 'desktop');
+  assert.equal(plan.nativeInstall, true);
+  assert.match(plan.spec, /^https:\/\/github\.com\/retbca-cyber\/dsh-auto-recovery\/releases\/download\/v0\.1\.9\/.+\.tgz$/);
+  assert.equal(plan.spec, plan.installSpec);
+  assert.match(plan.command, /^dsh plugin --profile desktop add /);
+  assert.ok(plan.title.length > 0);
+});
+
+test('plugin host is served under the DSH mount prefix with same-origin framing', async () => {
+  const root = await fetch(mounted.url + '/dsh-mall', { redirect: 'manual' });
+  assert.equal(root.status, 302);
+  assert.equal(root.headers.get('location'), '/dsh-mall/');
+
+  const page = await fetch(mounted.url + '/dsh-mall/');
+  assert.equal(page.status, 200);
+  assert.equal(page.headers.get('x-frame-options'), 'SAMEORIGIN');
+  assert.match(page.headers.get('content-security-policy') || '', /frame-ancestors 'self'/);
+  const html = await page.text();
+  assert.match(html, /DSH 集市/);
+  assert.match(html, /href="styles\.css"/);
+  assert.match(html, /src="app\.js"/);
+
+  const health = await fetch(mounted.url + '/dsh-mall/api/health').then((res) => res.json());
+  assert.equal(health.ok, true);
+  assert.equal(health.service, 'dsh-mall');
+  assert.equal(health.version, '0.3.0');
+
+  const plan = await fetch(mounted.url + '/dsh-mall/api/preflight?id=' + encodeURIComponent('dsh-market/dsh-market'));
+  assert.equal(plan.status, 200);
+  const body = await plan.json();
+  assert.equal(body.nativeInstall, true);
+  assert.match(body.spec, /^dshmarket@\d+\.\d+\.\d+/);
+  assert.ok(body.title.length > 0);
+});
+
+test('unprefixed routes are not exposed by the mounted app', async () => {
+  const html = await fetch(mounted.url + '/');
+  assert.equal(html.status, 404);
+  const api = await fetch(mounted.url + '/api/health');
+  assert.equal(api.status, 404);
+});
+
+test('host plugin registers an owner-only /dsh-mall prefix route', async () => {
+  let route;
+  const disposers = [];
+  const scoped = {
+    effect(fn) { disposers.push(fn()); },
+    webServer: {
+      register(options) {
+        route = options;
+        return () => {};
+      }
+    }
+  };
+  hostPlugin.apply({
+    inject(services, callback) {
+      assert.deepEqual(services, ['webServer']);
+      callback(scoped);
+    }
+  });
+  assert.equal(route.kind, 'prefix');
+  assert.equal(route.path, '/dsh-mall');
+  assert.equal(route.auth, 'required');
+  assert.equal(typeof route.handler, 'function');
+
+  function makeResponse() {
+    const state = { status: 0, headers: {}, body: '' };
+    return {
+      state,
+      headersSent: false,
+      setHeader(key, value) { state.headers[key.toLowerCase()] = value; },
+      writeHead(status, headers) { state.status = status; for (const [k, v] of Object.entries(headers || {})) state.headers[k.toLowerCase()] = v; },
+      end(chunk) { if (chunk) state.body += String(chunk); }
+    };
+  }
+
+  const denied = makeResponse();
+  await route.handler({ url: '/dsh-mall/api/health', method: 'GET' }, denied, { principal: { kind: 'guest' } });
+  assert.equal(denied.state.status, 403);
+
+  const allowed = makeResponse();
+  await route.handler({ url: '/dsh-mall/api/health', method: 'GET' }, allowed, { principal: { kind: 'owner' } });
+  assert.equal(allowed.state.status, 200);
+  assert.equal(JSON.parse(allowed.state.body).service, 'dsh-mall');
+  assert.equal(JSON.parse(allowed.state.body).version, '0.3.0');
+  for (const dispose of disposers) dispose();
+});

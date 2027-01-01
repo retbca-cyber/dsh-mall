@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { DEFAULT_CATALOG_PATH, loadMarket, MARKET_ROOT } from './lib/market.mjs';
+import { DEFAULT_CATALOG_PATH, installSpecForPlugin, loadMarket, MARKET_ROOT } from './lib/market.mjs';
 
 const PUBLIC_DIR = path.join(MARKET_ROOT, 'public');
 const pkg = JSON.parse(fs.readFileSync(path.join(MARKET_ROOT, 'package.json'), 'utf8'));
@@ -55,14 +55,6 @@ async function readBody(req, limit = 64 * 1024) {
   }
 }
 
-function installSpecFor(p) {
-  if (p.npm) return p.version ? `${p.npm}@${p.version}` : p.npm;
-  if (p.tarball) return p.tarball;
-  const match = /^dsh plugin\s+--profile\s+\S+\s+add\s+(github:[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)$/.exec(p.install || '');
-  if (match) return match[1];
-  return null;
-}
-
 function runDshInstall(spec, profile) {
   const cli = process.env.DSH_CLI || 'dsh';
   const args = ['plugin', '--profile', profile, 'add', spec];
@@ -94,16 +86,30 @@ function runDshInstall(spec, profile) {
   });
 }
 
-export function createApp({ catalogPath = process.env.DSH_PLUGIN_CENTER_CATALOG || DEFAULT_CATALOG_PATH, distIndexPath = path.join(MARKET_ROOT, 'dist', 'index.json') } = {}) {
+export function createApp({ catalogPath = process.env.DSH_PLUGIN_CENTER_CATALOG || DEFAULT_CATALOG_PATH, distIndexPath = path.join(MARKET_ROOT, 'dist', 'index.json'), basePath = '' } = {}) {
   const market = loadMarket(catalogPath);
+  const mountBase = basePath ? `/${String(basePath).replace(/^\/+|\/+$/g, '')}` : '';
+  const embeddable = Boolean(mountBase);
 
   async function handle(req, res) {
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('X-Frame-Options', embeddable ? 'SAMEORIGIN' : 'DENY');
     res.setHeader('Referrer-Policy', 'no-referrer');
-    res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; base-uri 'self'");
+    res.setHeader('Content-Security-Policy', `default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; base-uri 'self'; frame-ancestors ${embeddable ? "'self'" : "'none'"}`);
     const url = new URL(req.url || '/', 'http://127.0.0.1');
-    const pathname = decodeURIComponent(url.pathname);
+    const rawPathname = decodeURIComponent(url.pathname);
+    let pathname = rawPathname;
+    if (mountBase) {
+      if (rawPathname === mountBase) {
+        res.writeHead(302, { Location: `${mountBase}/${url.search}`, 'Cache-Control': 'no-store' });
+        res.end();
+        return;
+      }
+      if (!rawPathname.startsWith(`${mountBase}/`)) {
+        return sendJson(res, 404, { error: 'NOT_FOUND' });
+      }
+      pathname = rawPathname.slice(mountBase.length) || '/';
+    }
     if (req.method === 'GET' && pathname === '/api/health') {
       return sendJson(res, 200, { ok: true, service: 'dsh-mall', version: pkg.version, time: new Date().toISOString() });
     }
@@ -151,7 +157,7 @@ export function createApp({ catalogPath = process.env.DSH_PLUGIN_CENTER_CATALOG 
       const p = market.getPlugin(id);
       if (!p) return sendJson(res, 404, { ok: false, code: 'PLUGIN_NOT_FOUND', message: '没有找到这个插件' });
       if (!/^[A-Za-z0-9._-]+$/.test(profile)) return sendJson(res, 400, { ok: false, code: 'BAD_PROFILE', message: 'profile 名称不合法' });
-      const spec = installSpecFor(p);
+      const spec = installSpecForPlugin(p);
       if (!spec) return sendJson(res, 400, { ok: false, code: 'UNSUPPORTED_INSTALL', message: '这个插件只有目录来源，不能由本服务直接安装；请打开仓库查看作者说明。' });
       const result = await runDshInstall(spec, profile);
       return sendJson(res, result.ok ? 200 : 500, result);
@@ -188,9 +194,9 @@ export function createApp({ catalogPath = process.env.DSH_PLUGIN_CENTER_CATALOG 
   };
 }
 
-export function startServer({ port = Number(process.env.PORT || DEFAULT_PORT), host = process.env.HOST || '127.0.0.1', catalogPath, distIndexPath } = {}) {
+export function startServer({ port = Number(process.env.PORT || DEFAULT_PORT), host = process.env.HOST || '127.0.0.1', catalogPath, distIndexPath, basePath = '' } = {}) {
   return new Promise((resolve, reject) => {
-    const handler = createApp({ catalogPath, distIndexPath });
+    const handler = createApp({ catalogPath, distIndexPath, basePath });
     const server = http.createServer(handler);
     server.once('error', reject);
     server.listen(port, host, () => {

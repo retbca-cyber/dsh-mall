@@ -6,16 +6,16 @@
 | --- | --- |
 | 上游来源 | https://github.com/awesome-dsh-plugin/awesome-dsh-plugin |
 | 站点 | https://awesome-dsh-plugin.com |
-| 快照日期 | 2026-12-26 |
-| 上游条目 | 17,665 |
+| 快照日期 | 2026-12-30 |
+| 上游条目 | 18,430 |
 | 人工精选 | 1（`retbca-cyber/dsh-auto-recovery` v0.1.9） |
-| 合并后总数 | 17,666 |
-| npm 可直接装 | 9,256 |
-| 有扫描记录 | 3,711 |
+| 合并后总数 | 18,431 |
+| npm 可直接装 | 9,584 |
+| 有扫描记录 | 16,699 |
 | 分类 | 23 |
-| 官方索引条目 | 9,257（9,256 npm + 1 个精选 git 源） |
+| 官方索引条目 | 9,585（9,584 npm + 1 个精选 git 源） |
 
-快照 JSON 是完整的上游目录（包含 17,665 个子代理插件条目，其中许多只提供目录引用、没有 npm 包）。`scripts/build-catalog.mjs` 会把它精简成 `data/catalog.json`，保留浏览和预检需要的字段，避免把上游原始的冗长字段全部带到运行时。
+快照 JSON 是完整的上游目录（包含 18,430 个条目，其中许多只提供目录引用、没有 npm 包）。`scripts/build-catalog.mjs` 会把它精简成 `data/catalog.json`，保留浏览和预检需要的字段，避免把上游原始的冗长字段全部带到运行时。
 
 `data/catalog.json` 中 `meta.sourceCatalog` 只记录快照文件名，不记录本机绝对路径；`meta.generatedAt` 是构建时间，`meta.updated` 是上游快照日期。
 

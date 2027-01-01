@@ -9,19 +9,53 @@
 
 **简体中文** | [English](README.en.md)
 
-DSH 集市是一个面向 DeepSeek Harness（DSH）用户的独立插件市场。它把“插件多”变成“知道怎么选”：每张卡片先告诉你来源、能做什么、有没有红线提示，点开还有安装预检和可直接复制的安装命令。
+DSH 集市是一个**能直接装进 DSH 的原生插件市场**，同时也保留独立网页版。它把“插件多”变成“知道怎么选”：每张卡片先告诉你来源、能做什么、有没有红线提示；装进 DSH 后，点一下“一键安装”就交给 DSH 官方安装流程，不用再复制命令。
 
 > 免费、开源、社区项目，不是 DeepSeek 官方产品。浏览、搜索、预检都在本机完成，**不调用模型，不花 Token**。
 
 ![DSH 集市首页](docs/preview-home.png)
 
+## 在 DSH 里直接用（推荐）
+
+DSH 集市本身就是一个 DSH 原生插件。安装后，DSH 的**插件页**会出现「DSH 集市」标签，**设置页**也有一个入口；打开后和独立网页版是同一套界面，但卡片上的“一键安装”是真的：
+
+- 点击“一键安装”后，页面只把一个**经过安全校验的单一安装规格**交给 DSH 官方的 `ownerProps.install`；
+- 进度、结果、取消、构建脚本批准和兼容性检查都走 DSH 自己的插件管理器；
+- 集市不执行任意 shell，也不会绕过 DSH 的安装校验；
+- 不支持一键安装的条目仍保留“复制安装命令”/“复制命令”的退路。
+
+### 安装到 DSH
+
+环境要求：**DSH 0.4.0-rc.2 或更新版本**，以及 **Node.js 22+**。
+
+1. 从 [最新 Release](https://github.com/retbca-cyber/dsh-mall/releases/latest) 下载 `dsh-mall-<版本>.tgz`。
+2. 在 DSH 的插件管理器里添加这个本地包/安装地址；或者在终端执行：
+
+```bash
+dsh plugin --profile desktop add https://github.com/retbca-cyber/dsh-mall/releases/download/v0.3.0/dsh-mall-0.3.0.tgz
+```
+
+3. 重启 DSH，或等待 HMR 重新组合。打开**插件**页，在“我的”右边就能看到「DSH 集市」；在**设置**页也可以打开同一个集市。
+
+从源码开发时可以直接链接本机目录（HMR 会重新加载宿主和客户端）：
+
+```bash
+dsh plugin --profile desktop add link:<本机 dsh-mall 目录>
+```
+
+> 本机已实测：在 DSH 0.4.0-rc.2 的插件页出现「DSH 集市」标签，页面统计、搜索、详情和“一键安装”均可用；一键安装会直接启动 DSH 官方安装窗口并显示 `插件名@版本` 与进度。
+
+### 两个入口共用同一份数据
+
+原生插件通过 DSH 自己的 WebServer 挂载在 `/dsh-mall/`，只允许本机 owner 访问；它和独立网页服务读取同一份 `data/catalog.json`、使用同一套 API 和界面。独立网页版仍适合不装插件、想用浏览器打开或给其它工具提供索引源的场景。
+
 ## 一眼看懂
 
-- **17,666 个插件**：合并社区目录快照与人工精选，当前快照日期 `2026-12-26`。
-- **9,256 个 npm 可直接装**：其余条目也能看详情，但安装入口会明确标注“仅目录”或“查看安装方式”。
-- **3,711 个带能力扫描记录**：把“读写文件、联网、执行命令、调用模型”等能力翻译成人话；没有扫描记录的，会诚实显示“未扫描”。
+- **18,431 个插件**：合并社区目录快照与人工精选，当前快照日期 `2026-12-30`。
+- **9,584 个 npm 可直接装**：其余条目也能看详情和安装预检；支持一键安装的会直接调用 DSH 安装器，其余可复制命令手动装。
+- **16,699 个带能力扫描记录**：把“读写文件、联网、执行命令、调用模型”等能力翻译成人话；没有扫描记录的，会诚实显示“未扫描”。
 - **23 个场景分类** + 编辑精选 + 自动合集：不用翻一万条也能先找到值得看的。
-- **官方索引格式兼容**：`dist/index.json` 是可选的附加产物，当前 9,257 个版本，并通过本机 DSH 的 `parseMarketIndex` 校验。
+- **官方索引格式兼容**：`dist/index.json` 是可选的附加产物，当前 9,585 个版本，并通过本机 DSH 的 `parseMarketIndex` 校验。
 - **零运行时依赖**：一个静态前端 + 一个 Node HTTP 服务，不需要装数据库，也不需要构建。
 
 ## 界面
@@ -32,7 +66,7 @@ DSH 集市是一个面向 DeepSeek Harness（DSH）用户的独立插件市场�
 | --- | --- |
 | ![首页](docs/preview-home.png) | ![详情](docs/preview-detail.png) |
 
-## 快速开始
+## 独立网页版（可选）
 
 环境要求：**Node.js 22+**。运行时没有第三方依赖。
 
@@ -76,7 +110,7 @@ node bin/dsh-mall.mjs preflight some-owner/some-plugin --profile web
 | --- | --- |
 | 只展示名称、下载量、描述 | 先展示来源、版本、能力、风险提示，再给安装动作 |
 | 搜不到就翻页，或者凭感觉 | 同义词扩展 + 场景分类 + 安全等级筛选 + 排序 |
-| “装它”一个黑盒按钮 | 默认不开放远程安装；打开后也只接受 npm 包、Release tgz、GitHub 仓库，不碰任意 shell |
+| “装它”一个黑盒按钮 | 先看来源/能力/红线预检；在 DSH 内把校验后的单一规格交给官方安装器，独立网页默认不开放远程安装 |
 | 能力标签散落在角落 | 能力/红线翻译成用户能看懂的话；“未扫描”不冒充“安全” |
 | 插件数据锁在站点里 | 同时产出 `dist/index.json`，格式兼容 DSH 官方市场索引，可被其它工具消费 |
 | 需要后端数据库/账号 | 完全本地读取静态快照，零运行时依赖，无遥测 |
@@ -85,7 +119,7 @@ node bin/dsh-mall.mjs preflight some-owner/some-plugin --profile web
 
 `data/catalog.json` 是基于社区目录快照整理出的精简目录，当前包含：
 
-- 来自 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 的社区快照（17,665 条）；
+- 来自 [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin) 的社区快照（18,430 条）；
 - 人工维护的 `data/curated.json`（当前 1 条：DSH 对话自动恢复 v0.1.9）。
 
 目录不是实时抓取，而是一次构建、一个清晰标注的快照。快照日期、来源和“能力扫描不是安全认证”的提示都会在页面上明确展示。
@@ -107,7 +141,7 @@ node scripts/verify-official-index.mjs \
 
 `build-index.mjs` 会写出：
 
-- `dist/index.json`：官方格式 1 索引，当前 9,257 个插件版本；
+- `dist/index.json`：官方格式 1 索引，当前 9,585 个插件版本；
 - `dist/build-report.json`：构建统计、跳过原因摘要。
 
 **注意**：`publishTimestamp` 由目录里的 `added` 日期估算（当天 00:00 UTC），不是从 npm registry 实时拉取的发布时间；这是为了在完全离线构建时也能产出官方格式索引。页面上显示的下载量和 Star 数来自目录快照，不是实时值。
@@ -120,6 +154,7 @@ node scripts/verify-official-index.mjs \
 - 编辑精选由作者自述能力，卡片和详情都会标明“作者自述”。
 - `未扫描` 就是没有扫描记录，不会假装成安全。
 - 安装预检会检查：是否为可安装规格、声明兼容性、目录里的红线提示。**不会真的下载包、扫描源码或执行沙箱审计**。
+- DSH 内的一键安装不会绕过 DSH：集市只把单一、安全的安装规格交给 `ownerProps.install`，真正的进度、取消、兼容性校验、构建脚本批准和失败提示都由 DSH 官方插件管理器负责。点击前仍请核对来源与版本。
 - 网页安装接口 `POST /api/install` 默认关闭（返回 403）。只有显式设置 `DSH_PLUGIN_CENTER_ALLOW_INSTALL=1` 才启用；启用后也只允许 npm 包、Release tgz、GitHub 仓库规格，并通过参数数组调用，不经过 shell。这仍不是沙箱，请只安装你信任的插件。
 - 本地服务默认只绑定 `127.0.0.1`，没有账号系统和云端同步，也没有遥测。
 
@@ -162,6 +197,8 @@ node scripts/verify-official-index.mjs --lib <path-to-dsh-plugin-market-index/li
 
 服务默认地址：`http://127.0.0.1:8787`。
 
+作为 DSH 原生插件安装时，以下接口挂载在同一来源的 `/dsh-mall/` 前缀下（例如 `/dsh-mall/api/stats`），仅 owner 可访问。
+
 | 方法 | 路径 | 用途 |
 | --- | --- | --- |
 | GET | `/api/health` | 健康检查 |
@@ -182,6 +219,8 @@ node scripts/verify-official-index.mjs --lib <path-to-dsh-plugin-market-index/li
 ```text
 dsh-mall/
 ├── bin/                 # 命令行入口：stats / search / preflight / serve
+├── client/
+│   └── client.js        # DSH 客户端：注册插件页/设置页标签，嵌入界面并转发安装
 ├── data/
 │   ├── catalog.json     # 精简后的完整目录（运行时读取）
 │   ├── curated.json     # 人工精选和自述能力（唯一需要手改的数据）
@@ -190,11 +229,13 @@ dsh-mall/
 │   └── build-report.json
 ├── docs/                # 截图和部署/数据说明
 ├── lib/
+│   ├── index.js         # DSH 宿主插件：在 DSH WebServer 上挂载 /dsh-mall
 │   ├── market.mjs       # 数据加载、搜索、预检、合集
 │   └── index-builder.mjs# 官方格式 1 索引生成与形状校验
 ├── public/              # 零构建静态前端
 ├── scripts/             # 目录/索引构建与验证
 ├── test/                # 市场逻辑、HTTP 服务、索引测试
+├── cordis.patch.yml     # 原生插件 bundle patch
 ├── server.mjs           # 本地 HTTP 服务
 └── .github/workflows/   # GitHub Actions CI
 ```
@@ -202,7 +243,7 @@ dsh-mall/
 ## 开发与测试
 
 ```bash
-npm test          # 17 个测试：市场逻辑、HTTP API、官方索引
+npm test          # 22 个测试：市场逻辑、原生插件挂载、HTTP API、官方索引
 npm run check     # 语法检查 + 测试
 ```
 

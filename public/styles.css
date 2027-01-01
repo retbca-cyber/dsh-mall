@@ -523,3 +523,19 @@ h1 span {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 }
+
+/* Native DSH integration: the install action is handed to DSH's own dialog. */
+.native-install-row { display: flex; gap: 10px; margin-bottom: 12px; }
+.native-install-row .native-install-btn { flex: 1 1 auto; padding: 12px 18px; font-weight: 700; }
+.native-install-btn {
+  border-color: rgba(94, 226, 192, 0.46) !important;
+  color: #eafff9 !important;
+  background: linear-gradient(135deg, rgba(45, 160, 140, 0.42), rgba(72, 132, 255, 0.34)) !important;
+  box-shadow: 0 10px 30px rgba(25, 120, 120, 0.14);
+}
+.native-install-btn:hover { background: linear-gradient(135deg, rgba(45, 160, 140, 0.56), rgba(72, 132, 255, 0.46)) !important; }
+.native-note { margin: 0 0 14px; color: #91a8c6; font-size: 13px; line-height: 1.7; }
+html[data-dsh-mall-native="1"] .card-actions .native-install-btn { min-width: 0; white-space: nowrap; }
+@media (max-width: 640px) {
+  .native-install-row { flex-direction: column; }
+}

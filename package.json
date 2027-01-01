@@ -1,8 +1,10 @@
 {
   "name": "dsh-mall",
-  "version": "0.2.0",
-  "description": "DSH 集市：来源透明、能力可见、安装前可体检的 DSH 插件市场。",
+  "version": "0.3.0",
+  "description": "DSH 集市：装进 DSH 里的插件市场，来源透明、能力可见、安装前可体检，支持 DSH 原生一键安装。",
   "type": "module",
+  "main": "lib/index.js",
+  "icon": "public/favicon.svg",
   "license": "MIT",
   "author": "retbca-cyber",
   "repository": {
@@ -20,11 +22,30 @@
     "plugin-index",
     "awesome-dsh-plugin"
   ],
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./client/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
+      ],
+      "platform": "web"
+    }
+  },
   "bin": {
     "dsh-mall": "./bin/dsh-mall.mjs"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22",
+    "dsh": ">=0.4.0-rc.2"
   },
   "scripts": {
     "start": "node server.mjs",
@@ -34,13 +55,15 @@
     "build": "node scripts/build-index.mjs",
     "verify:index": "node scripts/verify-official-index.mjs",
     "test": "node --test test/*.test.mjs",
-    "check": "node --check server.mjs && node --check lib/market.mjs && node --check lib/index-builder.mjs && node --check public/app.js && node --test test/*.test.mjs"
+    "check": "node --check server.mjs && node --check lib/index.js && node --check lib/market.mjs && node --check lib/index-builder.mjs && node --check client/client.js && node --check public/app.js && node --test test/*.test.mjs"
   },
   "files": [
     "bin",
+    "client",
     "lib",
     "public",
     "server.mjs",
+    "cordis.patch.yml",
     "data",
     "dist/index.json",
     "dist/build-report.json",

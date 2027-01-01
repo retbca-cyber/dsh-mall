@@ -14,6 +14,39 @@ let statsData = null;
 let activeController = null;
 let toastTimer = null;
 let lastFocus = null;
+let lastPluginsData = null;
+let lastDetail = null;
+let nativeInstallReady = false;
+const embedded = window.self !== window.top;
+const MESSAGE_READY = 'dsh-mall:frame-ready';
+const MESSAGE_NATIVE = 'dsh-mall:native-ready';
+const MESSAGE_INSTALL = 'dsh-mall:install';
+
+function parentOrigin() {
+  const origin = window.location.origin;
+  return origin && origin !== 'null' ? origin : '*';
+}
+
+function notifyParentReady() {
+  if (!embedded) return;
+  try {
+    window.parent.postMessage({ type: MESSAGE_READY }, parentOrigin());
+  } catch { /* embedding is optional */ }
+}
+
+if (embedded) {
+  window.addEventListener('message', (event) => {
+    if (event.source !== window.parent) return;
+    const data = event.data;
+    if (!data || typeof data !== 'object' || data.type !== MESSAGE_NATIVE) return;
+    const next = Boolean(data.install);
+    if (next === nativeInstallReady) return;
+    nativeInstallReady = next;
+    document.documentElement.dataset.dshMallNative = next ? '1' : '0';
+    if (lastPluginsData && els.grid) renderPlugins(lastPluginsData);
+    if (lastDetail && els.drawerContent) renderDetail(lastDetail);
+  });
+}
 
 const SAFETY_SHORT = { clean: '未发现红线', notice: '有风险提示', high: '高风险提示', unknown: '未扫描' };
 const SAFETY_CLASS = { clean: 'badge-clean', notice: 'badge-notice', high: 'badge-high', unknown: 'badge-unknown' };
@@ -98,7 +131,7 @@ function makeMiniCard(p) {
 
 async function loadStats() {
   try {
-    statsData = await (await fetch('/api/stats')).json();
+    statsData = await (await fetch('api/stats')).json();
     const root = els.heroStats;
     root.replaceChildren();
     const items = [
@@ -121,7 +154,7 @@ async function loadStats() {
 
 async function loadCategories() {
   try {
-    const data = await (await fetch('/api/categories')).json();
+    const data = await (await fetch('api/categories')).json();
     const cats = data.categories || [];
     categoryMap.clear();
     for (const c of cats) categoryMap.set(c.id, c);
@@ -151,7 +184,7 @@ async function loadCategories() {
 
 async function loadCollections() {
   try {
-    const data = await (await fetch('/api/collections')).json();
+    const data = await (await fetch('api/collections')).json();
     const root = els.collectionsRoot;
     root.replaceChildren();
     for (const col of data.collections || []) {
@@ -222,20 +255,32 @@ function pluginCard(p) {
   card.appendChild(meta);
 
   const actions = elem('div', 'card-actions');
-  const detailBtn = elem('button', 'primary-btn', '查看详情');
-  detailBtn.type = 'button';
-  detailBtn.addEventListener('click', () => openDetail(p.id));
-  const copyBtn = elem('button', 'ghost-btn', p.installable ? '复制安装命令' : '查看安装方式');
-  copyBtn.type = 'button';
-  if (!p.installable) copyBtn.addEventListener('click', () => openDetail(p.id));
-  else copyBtn.addEventListener('click', () => copyInstall(p.id, copyBtn));
-  actions.appendChild(detailBtn);
-  actions.appendChild(copyBtn);
+  if (nativeInstallReady && p.installSpec) {
+    const installBtn = elem('button', 'primary-btn native-install-btn', '一键安装');
+    installBtn.type = 'button';
+    installBtn.addEventListener('click', () => requestNativeInstall(p, installBtn));
+    const detailBtn = elem('button', 'ghost-btn', '查看详情');
+    detailBtn.type = 'button';
+    detailBtn.addEventListener('click', () => openDetail(p.id));
+    actions.appendChild(installBtn);
+    actions.appendChild(detailBtn);
+  } else {
+    const detailBtn = elem('button', 'primary-btn', '查看详情');
+    detailBtn.type = 'button';
+    detailBtn.addEventListener('click', () => openDetail(p.id));
+    const copyBtn = elem('button', 'ghost-btn', p.installable ? '复制安装命令' : '查看安装方式');
+    copyBtn.type = 'button';
+    if (!p.installable) copyBtn.addEventListener('click', () => openDetail(p.id));
+    else copyBtn.addEventListener('click', () => copyInstall(p.id, copyBtn));
+    actions.appendChild(detailBtn);
+    actions.appendChild(copyBtn);
+  }
   card.appendChild(actions);
   return card;
 }
 
 function renderPlugins(data) {
+  lastPluginsData = data;
   state.page = data.page || 1;
   state.pages = data.pages || 1;
   state.total = data.total || 0;
@@ -277,7 +322,7 @@ async function loadPlugins({ skeleton = false } = {}) {
     page: String(state.page), limit: String(state.limit)
   });
   try {
-    const response = await fetch(`/api/plugins?${params}`, { signal: activeController.signal });
+    const response = await fetch(`api/plugins?${params}`, { signal: activeController.signal });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     renderPlugins(await response.json());
   } catch (error) {
@@ -326,7 +371,7 @@ function showToast(message) {
 async function copyInstall(id, button) {
   const original = button.textContent;
   try {
-    const res = await fetch(`/api/preflight?id=${encodeURIComponent(id)}`);
+    const res = await fetch(`api/preflight?id=${encodeURIComponent(id)}`);
     const plan = await res.json();
     if (!res.ok || !plan.command) throw new Error('no command');
     const ok = await copyText(plan.command);
@@ -338,6 +383,28 @@ async function copyInstall(id, button) {
     button.textContent = '复制失败';
     showToast('复制失败，请打开详情手动复制。');
     setTimeout(() => { button.textContent = original; }, 1600);
+  }
+}
+
+function requestNativeInstall(p, button) {
+  const spec = p.installSpec || p.preflight?.spec;
+  if (!embedded || !nativeInstallReady || !spec) {
+    showToast('当前页面不能直接调用 DSH 安装，请复制命令安装。');
+    return;
+  }
+  const original = button.textContent;
+  try {
+    window.parent.postMessage({
+      type: MESSAGE_INSTALL,
+      spec,
+      title: p.title || p.name || p.id,
+      version: p.version || ''
+    }, parentOrigin());
+    button.textContent = '安装已开始';
+    showToast('已交给 DSH 安装，进度和结果请查看 DSH 安装窗口。');
+    setTimeout(() => { if (button.isConnected) button.textContent = original; }, 1800);
+  } catch {
+    showToast('无法启动 DSH 安装，请复制命令手动安装。');
   }
 }
 
@@ -373,6 +440,7 @@ function detailLinkBox(p) {
 }
 
 function renderDetail(p) {
+  lastDetail = p;
   const root = els.drawerContent;
   root.replaceChildren();
   const header = elem('div', 'detail-header');
@@ -452,6 +520,15 @@ function renderDetail(p) {
   if (plan) {
     const sec = elem('section', 'detail-section');
     sec.appendChild(elem('h3', 'section-label', '安装预检'));
+    if (nativeInstallReady && plan.spec) {
+      const nativeRow = elem('div', 'native-install-row');
+      const nativeBtn = elem('button', 'primary-btn native-install-btn', '一键安装到 DSH');
+      nativeBtn.type = 'button';
+      nativeBtn.addEventListener('click', () => requestNativeInstall(p, nativeBtn));
+      nativeRow.appendChild(nativeBtn);
+      sec.appendChild(nativeRow);
+      sec.appendChild(elem('p', 'native-note', '点击后交给 DSH 官方安装流程，进度和结果显示在 DSH 安装窗口。安装前请核对来源与版本；其他条目仍可复制命令手动安装。'));
+    }
     if (plan.command) {
       const row = elem('div', 'command-row');
       row.appendChild(elem('pre', 'code-block', plan.command));
@@ -506,7 +583,7 @@ function renderDetail(p) {
 
 async function openDetail(id) {
   try {
-    const response = await fetch(`/api/plugins/${encodeURIComponent(id)}`);
+    const response = await fetch(`api/plugins/${encodeURIComponent(id)}`);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const p = await response.json();
     renderDetail(p);
@@ -604,6 +681,7 @@ async function init() {
   els.toast = document.getElementById('toast');
   els.browseTop = document.getElementById('browse').offsetTop - 90;
   bindEvents();
+  notifyParentReady();
   await loadStats();
   await Promise.all([loadCategories(), loadCollections()]);
   await loadPlugins({ skeleton: true });

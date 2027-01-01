@@ -16,22 +16,27 @@ data/curated.json ─┐
 
 - **数据**：`data/catalog.json` 是运行时的唯一数据源，已合并社区快照与 `data/curated.json`。它是静态文件，启动时一次性加载到内存（当前约 23.8 MB）。
 - **领域逻辑**：`lib/market.mjs` 不依赖 HTTP 或 DOM，负责规范化、统计、搜索、筛选、合集、安装预检。测试可以直接调用它。
-- **传输层**：`server.mjs` 只做 HTTP 路由、静态文件、JSON 响应和安全头；CLI 直接调用 `Market`。
-- **前端**：`public/` 是零构建的 HTML/CSS/JS，通过 `fetch` 调用 `/api/*`，用 DOM API 渲染所有动态文本（不使用 `innerHTML` 注入插件描述）。
+- **传输层**：`server.mjs` 只做 HTTP 路由、静态文件、JSON 响应和安全头，支持 `basePath` 挂载；CLI 直接调用 `Market`。
+- **原生宿主**：`lib/index.js` 是 DSH 宿主插件，在 DSH 自己的 WebServer 上以 `/dsh-mall` 前缀挂载同一个 `createApp()`；只有 `owner` 可访问。
+- **原生客户端**：`client/client.js` 注册 `plugins.tab`（`id: dsh-mall`）与 `settings.section`，用 iframe 嵌入同一套页面，并通过 `postMessage` 把经过校验的单一安装规格交给 DSH 的 `ownerProps.install`。
+- **前端**：`public/` 是零构建的 HTML/CSS/JS，使用相对 `api/*` 路径（兼容 DSH 的 `dsh-app://` 与反向代理前缀），用 DOM API 渲染所有动态文本（不使用 `innerHTML` 注入插件描述）。
 
 ## 目录职责
 
 | 路径 | 职责 |
 | --- | --- |
 | `lib/market.mjs` | `normalizePlugin()`、`Market`、`loadMarket()`、搜索评分、同义词扩展、安全等级统计、`preflight()`、`collections()` |
+| `lib/index.js` | DSH 宿主插件：挂载 `/dsh-mall`，懒加载目录，owner 访问控制 |
 | `lib/index-builder.mjs` | 把精简目录转换为 DSH 官方格式 1 索引；`validateMarketIndexShape()` |
 | `server.mjs` | 本地 HTTP 服务、`/api/*`、静态文件 allowlist、可选安装入口 |
+| `client/client.js` | DSH 客户端插件：注册插件页/设置页入口、iframe 嵌入、安装消息桥 |
+| `cordis.patch.yml` | DSH bundle patch，把 `dsh-mall` 插入 profile 层栈 |
 | `bin/dsh-mall.mjs` | `serve` / `search` / `preflight` / `stats` / `version` 命令 |
 | `scripts/build-catalog.mjs` | 读取上游快照和 `curated.json`，生成精简目录和元数据 |
 | `scripts/build-index.mjs` | 生成 `dist/index.json`、`dist/build-report.json` |
 | `scripts/verify-official-index.mjs` | 可选：用 DSH 官方 `parseMarketIndex` 校验索引 |
 | `public/` | 静态前端：首页、筛选、合集、详情抽屉、复制命令、toast |
-| `test/` | 市场逻辑、HTTP 服务、官方索引三组测试 |
+| `test/` | 市场逻辑、原生宿主挂载、HTTP 服务、官方索引 |
 
 ## 搜索与筛选
 
@@ -66,6 +71,9 @@ data/curated.json ─┐
   "id": "...",
   "profile": "web",
   "installable": true,
+  "nativeInstall": true,
+  "spec": "dshmarket@1.89.3",
+  "installSpec": "dshmarket@1.89.3",
   "command": "dsh plugin --profile web add ...",
   "checks": [
     { "id": "spec", "ok": true, "label": { "zh": "安装规格", "en": "Install spec" }, "detail": "npm 包名" },
@@ -78,18 +86,20 @@ data/curated.json ─┐
 }
 ```
 
-可安装规格：
+可交给 DSH 的一键安装规格由 `installSpecForPlugin()` 统一解析，只接受单个安全参数：
 
-- `npm` 字段且是合法包名（支持 scoped 包）；
-- `tarball` 字段且为 `https://` 的 `.tgz/.tar.gz`；
-- `indexSource.type === 'git'` 且 `url` 为 `https://`，并生成 `github:<owner>/<repo>` 形式（仅 GitHub 仓库）；
-- `install` 字段中直接写死的 `dsh plugin ... add <spec>` 会被解析，但只有上述三类 spec 会被视为可执行。
+- `npm` 字段且是合法包名（支持 scoped 包），按 `npm@version` 下发；
+- `tarball` 字段（`https://`）；
+- `install` 的 `add` 后只有一个参数时：`github:<owner>/<repo>`、单个 npm 包/作用域包规格，或 `https://...tgz`；
+- 带 `-w`/其它 flag、空格、引号、分号等复杂参数一律不生成一键安装规格，只保留手动复制命令。
 
 预检**不会**下载包或查询 npm registry，因此“兼容性”检查只代表“目录/作者声明支持”，不代表当前机器实测。
 
 ## 可选安装入口
 
-`POST /api/install`：
+在 DSH 内，页面不调用这个 HTTP 安装接口，而是用 `window.parent.postMessage({type:'dsh-mall:install', spec, title, version})` 把 `preflight.spec` 交给宿主客户端；客户端校验消息来自自己的 iframe、并按同一白名单正则校验 spec，然后调用 `ownerProps.install({spec, title, version})`。安装进度、取消、兼容性、构建脚本批准全部由 DSH 官方插件管理器负责。
+
+独立网页的 `POST /api/install`：
 
 - 默认 `DSH_PLUGIN_CENTER_ALLOW_INSTALL` 未设置为 `1` 时返回 `403 INSTALL_DISABLED`；
 - 启用后也只接受 `plan.installable` 的插件，且把参数以数组形式传给 `spawn()`，`shell: false`；
@@ -102,13 +112,13 @@ data/curated.json ─┐
 
 - `npm` + 合法 SemVer：生成 `source: { type: 'npm', package, registry? }`；
 - 精选条目 `indexSource.type === 'git'`：生成 `{ type: 'git', url, commit }`；
-- 未收录 8,409 条非 npm 条目（详情里仍可浏览），原因写入 `dist/build-report.json`。
+- 当前构造收录 9,585 条、跳过 8,846 条非 npm 条目（详情里仍可浏览），原因写入 `dist/build-report.json`。
 
 `metadata.categories` 来自目录分类，`metadata.labels` 固定提供 `npm`、`git`、`capability-scanned`、`redline-notice`、`editor-pick`，`metadata.sortKeys` 为 `downloads`、`stars`。每个版本包含 `publishTimestamp`（由 `added` 估算）、`source`、可选 `engines`、`capabilities`、`redLines`、`labels`。
 
 ## 安全头与静态服务
 
 - 只提供 allowlist 中的静态文件：`index.html`、`styles.css`、`app.js`、`favicon.svg`；
-- CSP：`default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'`；
+- CSP：独立服务为 `frame-ancestors 'none'` 且 `X-Frame-Options: DENY`；原生挂载为 `frame-ancestors 'self'` 且 `X-Frame-Options: SAMEORIGIN`，允许同源 DSH 页面嵌入；
 - 所有动态文本经 `textContent` 写入 DOM；链接只接受 `https://`/`http://`；
 - 查询参数上限：`limit` 最大 48，`q` 最大 120 字符，`page` 最大 100000；`id` 用 `decodeURIComponent` 并限制长度，防止异常路由。
