@@ -8,7 +8,7 @@
 
 **English** | [简体中文](README.md)
 
-DSH Plugin Market is a **native plugin marketplace that lives in DSH's left sidebar**. It is not a web page stuffed into an iframe: it is a native React tool panel with instant search and a compact list on the left, plugin details and a pre-install check on the right, and an Install button wired directly to DSH's plugin manager. A standalone web edition remains available as an optional extra.
+DSH Plugin Market is a **native plugin marketplace that lives in DSH's left sidebar**. It is not a web page stuffed into an iframe: it is a native React tool panel with instant search, category and inspection filters at the top, a responsive card grid that fills the workspace, and plugin details that slide in from the right only when needed. Its Install button is wired directly to DSH's plugin manager. A standalone web edition remains available as an optional extra.
 
 It is a free, open-source community project — **not an official DeepSeek product**. Browsing, search, and preflight run locally without calling a model or spending tokens.
 
@@ -17,7 +17,8 @@ It is a free, open-source community project — **not an official DeepSeek produ
 After installation, a **“DSH插件市场” entry appears in DSH's left sidebar**, alongside “Plugins” and “Plugin Market”. One click opens a native panel in the main workspace. It is intentionally a tool, not the standalone landing page: no hero section, no decorative animation, no iframe.
 
 - **Find first**: instant keyword filtering with Chinese synonym expansion, categories, inspection status, and sorting. The catalog syncs in the background, so versions shown in search results move forward too.
-- **Check before installing**: the detail pane shows npm/Release provenance, declared compatibility, capability labels, red-line notices, and the DSH version requirement. Browsing and inspection use the synced catalog and spend no model tokens.
+- **More plugins per screen**: **60 plugins per page** in a responsive multi-column card grid that fills the full workspace; clicking a card opens the detail drawer on the right, and closing it returns to the full grid immediately.
+- **Check before installing**: clicking a card opens the right-hand detail drawer with npm/Release provenance, declared compatibility, capability labels, red-line notices, and the DSH version requirement. Browsing and inspection use the synced catalog and spend no model tokens.
 - **Install in one click**: only **one validated install spec** (npm name+version, Release tgz, or `github:owner/repo`) is handed to DSH's own `pluginManager.installBundle`; progress, result, and Cancel appear in the panel.
 - **No bypass**: DSH Plugin Market never runs an arbitrary shell. When DSH build approval, compatibility handling, or troubleshooting is required, it says so and offers “Open plugin manager” instead of pretending the install succeeded.
 - **Fallbacks remain**: entries without a one-click spec still offer a copyable install command, repository link, and preflight notes.
@@ -30,7 +31,7 @@ Requires **DSH 0.4.0-rc.2 or newer** and **Node.js 22+**.
 2. Add that local package or URL through DSH's plugin manager, or run:
 
 ```bash
-dsh plugin --profile desktop add https://github.com/retbca-cyber/dsh-mall/releases/download/v0.3.4/dsh-mall-0.3.4.tgz
+dsh plugin --profile desktop add https://github.com/retbca-cyber/dsh-mall/releases/download/v0.3.5/dsh-mall-0.3.5.tgz
 ```
 
 3. Restart DSH or let HMR recompose. Click **DSH插件市场** in the **left sidebar**; search and install directly, without going through the Plugins page or Settings first.

@@ -18,6 +18,7 @@ window.__ModuleLoader__.load({
     const PANEL_ID = 'dsh-mall'
     const STYLE_ID = 'dsh-mall-native-style'
     const STATUS_POLL_MS = 5 * 60 * 1000
+    const PAGE_SIZE = 60
 
     const CSS = [
       ".dm-root{height:100%;min-height:0;display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-module-platform,#17181c));color:var(--dsw-alias-label-primary,#eef0f4);font-size:13px;line-height:1.45;overflow:hidden}",
@@ -41,41 +42,53 @@ window.__ModuleLoader__.load({
       ".dm-icon-btn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(128,128,128,.14));color:var(--dsw-alias-label-primary,#fff)}",
       ".dm-icon-btn:disabled{opacity:.55;cursor:default}",
       ".dm-icon-btn.busy svg{animation:dm-spin .9s linear infinite}",
-      ".dm-main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(300px,370px) minmax(0,1fr)}",
-      ".dm-list-pane{display:flex;flex-direction:column;min-height:0;min-width:0;border-right:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.2))}",
-      ".dm-tools{flex:0 0 auto;display:flex;gap:6px;padding:10px 10px 6px}",
-      ".dm-select{min-width:0;height:29px;padding:0 22px 0 8px;border:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.22));border-radius:6px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-module-platform,#1d1f24));color:var(--dsw-alias-label-primary,#eef0f4);font:inherit;font-size:12px;outline:none;cursor:pointer}",
+      ".dm-main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}",
+      ".dm-results{flex:1 1 auto;min-height:0;min-width:0;display:flex;flex-direction:column}",
+      ".dm-tools{flex:0 0 auto;display:flex;gap:7px;padding:12px 16px 8px}",
+      ".dm-select{min-width:0;height:30px;padding:0 22px 0 9px;border:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.22));border-radius:6px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-module-platform,#1d1f24));color:var(--dsw-alias-label-primary,#eef0f4);font:inherit;font-size:12px;outline:none;cursor:pointer}",
       ".dm-select:focus{border-color:var(--dsw-alias-brand-primary,#4d6bfe)}",
       ".dm-select.grow{flex:1 1 auto}",
-      ".dm-list-summary{flex:0 0 auto;display:flex;justify-content:space-between;gap:8px;padding:0 14px 7px;font-size:11px;color:var(--dsw-alias-label-tertiary,#8b8f99)}",
-      ".dm-list{flex:1 1 auto;min-height:0;overflow:auto;padding:2px 7px 14px;scrollbar-width:thin}",
-      ".dm-item{display:block;width:100%;text-align:left;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;font:inherit;padding:9px 10px;cursor:pointer;margin:0 0 2px}",
-      ".dm-item:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(128,128,128,.1))}",
-      ".dm-item.active{background:var(--dsw-alias-bg-layer-3,var(--dsw-alias-bg-module-platform,#25272e));border-color:var(--dsw-alias-border-l2,rgba(128,128,128,.34))}",
-      ".dm-item-row{display:flex;align-items:center;gap:8px;min-width:0}",
-      ".dm-item-icon{flex:0 0 auto;width:26px;height:26px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-module-platform,#22242a));color:var(--dsw-alias-label-secondary,#b8bbc3);overflow:hidden}",
-      ".dm-item-icon img{width:100%;height:100%;object-fit:cover}",
-      ".dm-item-name{flex:1 1 auto;min-width:0;font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-      ".dm-item-version{flex:0 0 auto;font-size:11px;color:var(--dsw-alias-label-tertiary,#8b8f99);font-family:var(--ds-font-family-code,ui-monospace,monospace)}",
-      ".dm-item-owner{margin-top:2px;font-size:11px;color:var(--dsw-alias-label-tertiary,#8b8f99);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
-      ".dm-item-desc{margin:5px 0 0;color:var(--dsw-alias-label-secondary,#b8bbc3);font-size:12px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
-      ".dm-item-foot{display:flex;align-items:center;gap:6px;margin-top:6px;min-width:0}",
+      ".dm-list-summary{flex:0 0 auto;display:flex;justify-content:space-between;gap:8px;padding:0 16px 9px;font-size:11px;color:var(--dsw-alias-label-tertiary,#8b8f99)}",
+      ".dm-list{flex:1 1 auto;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:10px;align-content:start;padding:2px 16px 16px;scrollbar-width:thin}",
+      ".dm-card{min-width:0;display:flex;border:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.22));border-radius:10px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-module-platform,#1d1f24));overflow:hidden;transition:border-color .14s ease,background .14s ease,transform .14s ease}",
+      ".dm-card:hover{border-color:color-mix(in srgb,var(--dsw-alias-brand-primary,#4d6bfe) 48%,var(--dsw-alias-border-l1,rgba(128,128,128,.25)));background:var(--dsw-alias-bg-layer-3,var(--dsw-alias-bg-module-platform,#25272e));transform:translateY(-1px)}",
+      ".dm-card-hit{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;width:100%;padding:12px 13px 11px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}",
+      ".dm-card-hit:focus-visible{outline:2px solid var(--dsw-alias-brand-primary,#4d6bfe);outline-offset:-2px}",
+      ".dm-card-head{display:flex;align-items:flex-start;gap:9px;min-width:0;width:100%}",
+      ".dm-card-icon{flex:0 0 auto;width:32px;height:32px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-module-platform,#17181c));border:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.22));color:var(--dsw-alias-label-secondary,#b8bbc3);overflow:hidden}",
+      ".dm-card-icon img{width:100%;height:100%;object-fit:cover}",
+      ".dm-card-titlebox{flex:1 1 auto;min-width:0}",
+      ".dm-card-titleline{display:flex;align-items:flex-start;gap:6px;min-width:0}",
+      ".dm-card-title{margin:0;font-size:13px;line-height:1.35;font-weight:650;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}",
+      ".dm-card-version{flex:0 0 auto;margin-left:2px;padding:1px 6px;border-radius:5px;font-family:var(--ds-font-family-code,ui-monospace,SFMono-Regular,Consolas,monospace);font-size:10.5px;line-height:1.55;color:var(--dsw-alias-label-tertiary,#8b8f99);background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-module-platform,#17181c));border:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.22))}",
+      ".dm-card-owner{margin-top:3px;font-size:10.5px;line-height:1.35;color:var(--dsw-alias-label-tertiary,#8b8f99);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".dm-card-desc{margin:9px 0 0;min-height:33px;flex:1 1 auto;color:var(--dsw-alias-label-secondary,#b8bbc3);font-size:11.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
+      ".dm-card-foot{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:10px;min-width:0}",
+      ".dm-card-open{margin-left:auto;font-size:10.5px;color:var(--dsw-alias-label-tertiary,#8b8f99);white-space:nowrap}",
+      ".dm-card:hover .dm-card-open{color:var(--dsw-alias-brand-primary,#4d6bfe)}",
       ".dm-mini-tag{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:1px 6px;border-radius:4px;font-size:10px;line-height:1.5;white-space:nowrap;color:var(--dsw-alias-label-secondary,#b8bbc3);border:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.24));background:transparent}",
       ".dm-mini-tag.installed{color:var(--dsw-alias-state-success-primary,#2fb37a);border-color:color-mix(in srgb,currentColor 35%,transparent)}",
       ".dm-mini-tag.warn{color:var(--dsw-alias-state-warn-primary,#d29a2e);border-color:color-mix(in srgb,currentColor 35%,transparent)}",
       ".dm-mini-tag.high{color:var(--dsw-alias-state-error-primary,#e56060);border-color:color-mix(in srgb,currentColor 35%,transparent)}",
       ".dm-mini-tag.clean{color:var(--dsw-alias-state-success-primary,#2fb37a)}",
       ".dm-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:0 0 auto}",
-      ".dm-skeleton{padding:10px;margin-bottom:4px}",
+      ".dm-skeleton{padding:12px;margin-bottom:0;border:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.18));border-radius:10px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-module-platform,#1d1f24))}",
       ".dm-skeleton-line{height:10px;border-radius:4px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-module-platform,#22242a));margin-bottom:6px;opacity:.75}",
       ".dm-skeleton-line:nth-child(1){width:52%;height:12px}",
       ".dm-skeleton-line:nth-child(2){width:76%}",
       ".dm-skeleton-line:nth-child(3){width:34%;margin-bottom:0;height:8px}",
-      ".dm-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:48px 24px;text-align:center;color:var(--dsw-alias-label-secondary,#b8bbc3)}",
+      ".dm-empty{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:48px 24px;text-align:center;color:var(--dsw-alias-label-secondary,#b8bbc3)}",
       ".dm-empty-title{font-weight:600;color:var(--dsw-alias-label-primary,#eef0f4)}",
       ".dm-empty-note{max-width:360px;font-size:12px;color:var(--dsw-alias-label-tertiary,#8b8f99);line-height:1.6}",
-      ".dm-detail-pane{min-width:0;min-height:0;overflow:auto;padding:20px 24px 36px;scrollbar-width:thin}",
+      ".dm-modal-backdrop{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.46);display:flex;justify-content:flex-end;animation:dm-fade .14s ease-out}",
+      ".dm-modal{display:flex;flex-direction:column;width:min(780px,94vw);height:100%;min-height:0;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-module-platform,#17181c));border-left:1px solid var(--dsw-alias-border-l2,rgba(128,128,128,.34));box-shadow:-18px 0 48px rgba(0,0,0,.34);animation:dm-slide .18s ease-out}",
+      ".dm-modal-bar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;height:48px;padding:0 14px 0 22px;border-bottom:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.2))}",
+      ".dm-modal-title{font-size:13px;font-weight:650;color:var(--dsw-alias-label-primary,#eef0f4)}",
+      ".dm-modal-body{flex:1 1 auto;min-height:0;overflow:auto;padding:18px 22px 38px;scrollbar-width:thin}",
+      "@keyframes dm-fade{from{opacity:0}to{opacity:1}}",
+      "@keyframes dm-slide{from{transform:translateX(24px);opacity:.5}to{transform:none;opacity:1}}",
       ".dm-detail{max-width:820px}",
+      ".dm-modal-body .dm-detail{max-width:none}",
       ".dm-detail-head{display:flex;align-items:flex-start;gap:12px}",
       ".dm-detail-icon{flex:0 0 auto;width:48px;height:48px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-module-platform,#22242a));color:var(--dsw-alias-label-secondary,#b8bbc3);overflow:hidden}",
       ".dm-detail-icon img{width:100%;height:100%;object-fit:cover}",
@@ -128,8 +141,8 @@ window.__ModuleLoader__.load({
       ".dm-code{flex:1 1 auto;min-width:0;padding:8px 10px;border-radius:7px;border:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.22));background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-module-platform,#1d1f24));font-family:var(--ds-font-family-code,ui-monospace,SFMono-Regular,Consolas,monospace);font-size:11px;line-height:1.6;color:var(--dsw-alias-label-secondary,#b8bbc3);overflow-wrap:anywhere;white-space:pre-wrap}",
       ".dm-note{margin-top:10px;font-size:11px;line-height:1.65;color:var(--dsw-alias-label-tertiary,#8b8f99)}",
       ".dm-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:9999;padding:8px 14px;border-radius:8px;background:var(--dsw-alias-bg-layer-3,var(--dsw-alias-bg-module-platform,#2a2c33));border:1px solid var(--dsw-alias-border-l2,rgba(128,128,128,.4));color:var(--dsw-alias-label-primary,#eef0f4);font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.28)}",
-      "@media (max-width:860px){.dm-main{grid-template-columns:minmax(250px,320px) minmax(0,1fr)}.dm-detail-pane{padding:16px 16px 28px}.dm-top{gap:8px;padding:0 10px}.dm-brand-sub{display:none}}",
-      "@media (max-width:680px){.dm-main{grid-template-columns:1fr}.dm-list-pane{border-right:0}.dm-detail-pane{display:none}.dm-brand-title{font-size:13px}}"
+      "@media (max-width:860px){.dm-top{gap:8px;padding:0 10px}.dm-brand-sub{display:none}.dm-tools{padding:10px 12px 6px}.dm-list{padding:2px 12px 12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}",
+      "@media (max-width:680px){.dm-brand-title{font-size:13px}.dm-tools{flex-wrap:wrap}.dm-modal{width:100vw}.dm-modal-body{padding:14px 14px 30px}}"
     ].join('\n')
 
     function ensureStyles() {
@@ -449,7 +462,7 @@ window.__ModuleLoader__.load({
         const seq = ++listSeq.current
         setLoading(true)
         setError('')
-        const params = new URLSearchParams({ limit: '40', page: String(page), sort })
+        const params = new URLSearchParams({ limit: String(PAGE_SIZE), page: String(page), sort })
         if (query) params.set('q', query)
         if (category) params.set('category', category)
         if (safety) params.set('safety', safety)
@@ -458,7 +471,7 @@ window.__ModuleLoader__.load({
           const items = Array.isArray(payload?.items) ? payload.items : []
           setData({ ...payload, items })
           setLoading(false)
-          setSelectedId((current) => items.some((item) => item.id === current) ? current : (items[0]?.id ?? null))
+          setSelectedId((current) => current && items.some((item) => item.id === current) ? current : null)
         }).catch((err) => {
           if (cancelled || seq !== listSeq.current) return
           setLoading(false)
@@ -489,6 +502,15 @@ window.__ModuleLoader__.load({
           setDetailError(err?.message || '详情加载失败')
         })
       }, [selectedId, reloadTick])
+
+      useEffect(() => {
+        if (!selectedId) return
+        const onKeyDown = (event) => {
+          if (event.key === 'Escape') setSelectedId(null)
+        }
+        window.addEventListener('keydown', onKeyDown)
+        return () => window.removeEventListener('keydown', onKeyDown)
+      }, [selectedId])
 
       const refresh = useCallback(() => setReloadTick((tick) => tick + 1), [])
 
@@ -756,11 +778,16 @@ window.__ModuleLoader__.load({
       ]
 
       const installedCount = Object.keys(installedMap).length
+      const categoryLabel = (id) => {
+        if (!id) return ''
+        const found = categories.find((c) => c.id === id)
+        return localized(found?.title) || id
+      }
 
       const renderList = () => {
         if (loading && data.items.length === 0) {
           return h('div', { className: 'dm-list', 'aria-busy': 'true' },
-            Array.from({ length: 7 }, (_, i) => h('div', { className: 'dm-skeleton', key: i },
+            Array.from({ length: 15 }, (_, i) => h('div', { className: 'dm-skeleton', key: i },
               h('div', { className: 'dm-skeleton-line' }),
               h('div', { className: 'dm-skeleton-line' }),
               h('div', { className: 'dm-skeleton-line' })
@@ -786,32 +813,46 @@ window.__ModuleLoader__.load({
           const level = p.safety?.level || 'unknown'
           const redlineCount = p.safety?.redlines?.length || 0
           const title = localized(p.title) || p.name || p.id
-          return h('button', {
+          const ownerText = p.owner ? `${p.owner}${p.npm ? ' · ' + p.npm : ''}` : (p.npm || p.url || '')
+          const categoryText = categoryLabel((p.categories && p.categories[0]) || p.category)
+          const safetyText = level === 'clean'
+            ? '未发现红线'
+            : level === 'notice'
+              ? `有风险提示${redlineCount ? ` · ${redlineCount}` : ''}`
+              : level === 'high'
+                ? '高风险提示'
+                : '未扫描'
+          const safetyClass = level === 'clean' ? 'clean' : level === 'notice' ? 'warn' : level === 'high' ? 'high' : ''
+          return h('article', {
             key: p.id,
-            type: 'button',
             role: 'listitem',
-            className: `dm-item${selectedId === p.id ? ' active' : ''}`,
-            title: descriptionOf(p),
-            onClick: () => setSelectedId(p.id)
+            className: 'dm-card'
           },
-            h('div', { className: 'dm-item-row' },
-              h(PluginIcon, { plugin: p, size: 26 }),
-              h('span', { className: 'dm-item-name' }, title),
-              p.version ? h('span', { className: 'dm-item-version' }, `v${p.version}`) : null
-            ),
-            h('div', { className: 'dm-item-owner' }, p.owner ? `${p.owner}${p.npm ? ' · ' + p.npm : ''}` : (p.npm || p.url || '')),
-            h('p', { className: 'dm-item-desc' }, descriptionOf(p)),
-            h('div', { className: 'dm-item-foot' },
-              installedInfo ? h('span', { className: 'dm-mini-tag installed' }, '已安装') : null,
-              level === 'clean'
-                ? h('span', { className: 'dm-mini-tag clean' }, '未发现红线')
-                : level === 'notice'
-                  ? h('span', { className: 'dm-mini-tag warn' }, '有风险提示')
-                  : level === 'high'
-                    ? h('span', { className: 'dm-mini-tag high' }, '高风险提示')
-                    : h('span', { className: 'dm-mini-tag' }, '未扫描'),
-              redlineCount ? h('span', { className: 'dm-mini-tag warn' }, `${redlineCount} 条红线`) : null,
-              h('span', { className: 'dm-mini-tag' }, SOURCE_TEXT[p.sourceType] || p.sourceType || '未知来源')
+            h('button', {
+              type: 'button',
+              className: 'dm-card-hit',
+              title: '查看插件详情',
+              'aria-label': `查看 ${title} 详情`,
+              onClick: () => setSelectedId(p.id)
+            },
+              h('div', { className: 'dm-card-head' },
+                h(PluginIcon, { plugin: p, size: 32, className: 'dm-card-icon' }),
+                h('div', { className: 'dm-card-titlebox' },
+                  h('div', { className: 'dm-card-titleline' },
+                    h('h3', { className: 'dm-card-title' }, title),
+                    p.version ? h('span', { className: 'dm-card-version' }, `v${p.version}`) : null
+                  ),
+                  h('div', { className: 'dm-card-owner', title: ownerText }, ownerText)
+                )
+              ),
+              h('p', { className: 'dm-card-desc', title: descriptionOf(p) }, descriptionOf(p)),
+              h('div', { className: 'dm-card-foot' },
+                installedInfo ? h('span', { className: 'dm-mini-tag installed' }, '已安装') : null,
+                h('span', { className: `dm-mini-tag ${safetyClass}`, title: '安装前体检' }, safetyText),
+                categoryText ? h('span', { className: 'dm-mini-tag' }, categoryText) : null,
+                h('span', { className: 'dm-mini-tag' }, SOURCE_TEXT[p.sourceType] || p.sourceType || '未知来源'),
+                h('span', { className: 'dm-card-open' }, '详情 →')
+              )
             )
           )
         }))
@@ -1056,7 +1097,7 @@ window.__ModuleLoader__.load({
           )
         ),
         h('div', { className: 'dm-main' },
-          h('section', { className: 'dm-list-pane', 'aria-label': '插件列表' },
+          h('section', { className: 'dm-results', 'aria-label': '插件列表' },
             h('div', { className: 'dm-tools' },
               h(ToolSelect, { value: category, onChange: (value) => { setCategory(value); setPage(1) }, options: categoryOptions, label: '分类', className: 'grow' }),
               h(ToolSelect, { value: safety, onChange: (value) => { setSafety(value); setPage(1) }, options: safetyOptions, label: '体检状态' }),
@@ -1072,9 +1113,24 @@ window.__ModuleLoader__.load({
               h('span', { style: { fontSize: '11px', color: 'var(--dsw-alias-label-tertiary,#8b8f99)' } }, `${data.page} / ${data.pages}`),
               h('button', { type: 'button', className: 'dm-btn small', disabled: data.page >= data.pages || loading, onClick: () => setPage((p) => Math.min(data.pages, p + 1)) }, '下一页')
             ) : null
-          ),
-          h('section', { className: 'dm-detail-pane', 'aria-label': '插件详情' }, renderDetail())
+          )
         ),
+        selectedId ? h('div', {
+          className: 'dm-modal-backdrop',
+          onMouseDown: (event) => { if (event.target === event.currentTarget) setSelectedId(null) }
+        },
+          h('aside', { className: 'dm-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': '插件详情' },
+            h('div', { className: 'dm-modal-bar' },
+              h('div', { className: 'dm-modal-title' }, '插件详情'),
+              h('button', {
+                type: 'button', className: 'dm-icon-btn',
+                'aria-label': '关闭详情', title: '关闭 (Esc)',
+                onClick: () => setSelectedId(null)
+              }, '×')
+            ),
+            h('div', { className: 'dm-modal-body' }, renderDetail())
+          )
+        ) : null,
         toast ? h('div', { className: 'dm-toast', role: 'status' }, toast) : null
       )
     }

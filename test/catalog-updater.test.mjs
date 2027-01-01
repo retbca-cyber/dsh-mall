@@ -26,7 +26,7 @@ function fixture() {
   const curatedPath = path.join(root, 'curated.json');
   fs.writeFileSync(curatedPath, JSON.stringify({ plugins: [], picks: [] }), 'utf8');
   const bundledPath = path.join(root, 'bundled.json');
-  fs.writeFileSync(bundledPath, JSON.stringify(buildCatalogFromSource(upstream('0.1.0'), { curated: { plugins: [], picks: [] }, marketVersion: '0.3.4' })), 'utf8');
+  fs.writeFileSync(bundledPath, JSON.stringify(buildCatalogFromSource(upstream('0.1.0'), { curated: { plugins: [], picks: [] }, marketVersion: '0.3.5' })), 'utf8');
   return { root, curatedPath, bundledPath, cacheDir: path.join(root, 'cache') };
 }
 
@@ -39,7 +39,7 @@ function makeUpdater(f, fetchImpl, extra = {}) {
     fetchImpl,
     enabled: false,
     minPlugins: 1,
-    marketVersion: '0.3.4',
+    marketVersion: '0.3.5',
     logger: {},
     ...extra
   });
