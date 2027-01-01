@@ -5,7 +5,7 @@ import { startServer } from '../server.mjs';
 let instance;
 before(async () => {
   delete process.env.DSH_PLUGIN_CENTER_ALLOW_INSTALL;
-  instance = await startServer({ port: 0, host: '127.0.0.1' });
+  instance = await startServer({ port: 0, host: '127.0.0.1', refreshOptions: { enabled: false } });
 });
 after(async () => { if (instance) await instance.close(); });
 

@@ -14,7 +14,7 @@ data/curated.json ─┐
                                                      └─ scripts/build-index.mjs ─▶ dist/index.json
 ```
 
-- **数据**：`data/catalog.json` 是运行时的唯一数据源，已合并社区快照与 `data/curated.json`。它是静态文件，启动时一次性加载到内存（当前约 23.8 MB）。
+- **数据**：随包发布的 `data/catalog.json` 是初始种子和离线兜底，已合并社区快照与 `data/curated.json`。运行时由 `CatalogUpdater`（`lib/catalog-updater.mjs`）在启动后约 1.5 秒首次联网检查，之后默认每 60 分钟检查一次；新目录写入用户缓存 `%USERPROFILE%\.dsh\dsh-mall\catalog.json`，校验后热替换内存中的 `Market`。网络失败时保留上一份好目录。
 - **领域逻辑**：`lib/market.mjs` 不依赖 HTTP 或 DOM，负责规范化、统计、搜索、筛选、合集、安装预检。测试可以直接调用它。
 - **传输层**：`server.mjs` 只做 HTTP 路由、静态文件、JSON 响应和安全头，支持 `basePath` 挂载；CLI 直接调用 `Market`。
 - **原生宿主**：`lib/index.js` 是 DSH 宿主插件，在 DSH 自己的 WebServer 上以 `/dsh-mall` 前缀挂载同一个 `createApp()`；只有 `owner` 可访问。
@@ -26,6 +26,8 @@ data/curated.json ─┐
 | 路径 | 职责 |
 | --- | --- |
 | `lib/market.mjs` | `normalizePlugin()`、`Market`、`loadMarket()`、搜索评分、同义词扩展、安全等级统计、`preflight()`、`collections()` |
+| `lib/catalog-source.mjs` | 把上游原始 JSON 精简、合并精选条目并生成目录，供构建脚本和运行时同步器共用 |
+| `lib/catalog-updater.mjs` | 后台定时同步、条件请求（ETag / Last-Modified）、校验、原子写缓存、失败保留、热替换、状态查询 |
 | `lib/index.js` | DSH 宿主插件：挂载 `/dsh-mall`，懒加载目录，owner 访问控制 |
 | `lib/index-builder.mjs` | 把精简目录转换为 DSH 官方格式 1 索引；`validateMarketIndexShape()` |
 | `server.mjs` | 本地 HTTP 服务、`/api/*`、静态文件 allowlist、可选安装入口 |
@@ -37,6 +39,27 @@ data/curated.json ─┐
 | `scripts/verify-official-index.mjs` | 可选：用 DSH 官方 `parseMarketIndex` 校验索引 |
 | `public/` | 独立网页版：首页、筛选、合集、详情抽屉、复制命令、toast |
 | `test/` | 市场逻辑、原生宿主挂载、左侧栏/非 iframe 回归、HTTP 服务、官方索引 |
+
+## 自动更新流程
+
+```
+plugins.json ──If-None-Match/If-Modified-Since──▶ 上游
+       │ 200 新内容（或 304 未变）
+       ▼
+buildCatalogFromSource()：校验、精简、并入 curated.json 覆盖项
+       │ 条目 >= 100、JSON 合法
+       ▼
+new Market()（一次性构建内存索引）──成功──▶ 热替换 updater.market（dataVersion 递增）
+       │
+       └─ 写 %USERPROFILE%\.dsh\dsh-mall\catalog.json（临时文件 + rename）
+
+失败（超时/网络/非法 JSON/条目过少/写缓存失败）──▶ 保留旧 Market，并记录 lastError
+```
+
+- 默认上游 `https://awesome-dsh-plugin.com/plugins.json`，超时 120 秒，响应上限 128 MB，最少 100 条。
+- `GET /api/refresh` 返回状态；`POST /api/refresh` 强制立即检查；原生面板最右刷新按钮调用后者，并每 30 秒读取状态、在 `dataVersion` 变化时重新请求当前搜索结果或详情。
+- 定时器 `unref()`，不阻止进程退出；`app.stopRefresh()` 在宿主插件卸载或服务关闭时清理。
+- 不因刷新而升级已安装插件，也不升级市场插件自身。
 
 ## 搜索与筛选
 
@@ -112,7 +135,7 @@ data/curated.json ─┐
 
 - `npm` + 合法 SemVer：生成 `source: { type: 'npm', package, registry? }`；
 - 精选条目 `indexSource.type === 'git'`：生成 `{ type: 'git', url, commit }`；
-- 当前构造收录 9,585 条、跳过 8,846 条非 npm 条目（详情里仍可浏览），原因写入 `dist/build-report.json`。
+- 当前构造收录 9,581 条、跳过 8,976 条没有可索引来源的条目（仍可在独立搜索里浏览），原因写入 `dist/build-report.json`。
 
 `metadata.categories` 来自目录分类，`metadata.labels` 固定提供 `npm`、`git`、`capability-scanned`、`redline-notice`、`editor-pick`，`metadata.sortKeys` 为 `downloads`、`stars`。每个版本包含 `publishTimestamp`（由 `added` 估算）、`source`、可选 `engines`、`capabilities`、`redLines`、`labels`。
 

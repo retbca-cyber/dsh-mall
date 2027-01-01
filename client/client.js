@@ -39,6 +39,7 @@ window.__ModuleLoader__.load({
       ".dm-icon-btn{flex:0 0 auto;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.24));border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary,#b8bbc3);cursor:pointer}",
       ".dm-icon-btn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(128,128,128,.14));color:var(--dsw-alias-label-primary,#fff)}",
       ".dm-icon-btn:disabled{opacity:.55;cursor:default}",
+      ".dm-icon-btn.busy svg{animation:dm-spin .9s linear infinite}",
       ".dm-main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(300px,370px) minmax(0,1fr)}",
       ".dm-list-pane{display:flex;flex-direction:column;min-height:0;min-width:0;border-right:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.2))}",
       ".dm-tools{flex:0 0 auto;display:flex;gap:6px;padding:10px 10px 6px}",
@@ -157,6 +158,13 @@ window.__ModuleLoader__.load({
         throw error
       }
       return payload
+    }
+
+    function syncTime(value) {
+      if (!value) return ''
+      const date = new Date(value)
+      if (Number.isNaN(date.getTime())) return ''
+      return date.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
     }
 
     const SAFETY_TEXT = {
@@ -368,11 +376,14 @@ window.__ModuleLoader__.load({
       const [installing, setInstalling] = useState({ status: 'idle' })
       const [toast, setToast] = useState('')
       const [copied, setCopied] = useState(false)
+      const [refreshStatus, setRefreshStatus] = useState(null)
+      const [syncing, setSyncing] = useState(false)
       const listSeq = useRef(0)
       const detailSeq = useRef(0)
       const installRequestRef = useRef(null)
       const toastTimer = useRef(null)
       const searchRef = useRef(null)
+      const lastDataVersion = useRef(null)
 
       const showToast = useCallback((message) => {
         setToast(message)
@@ -421,6 +432,11 @@ window.__ModuleLoader__.load({
           if (cancelled) return
           setStats(statsPayload)
           setCategories(Array.isArray(categoriesPayload?.categories) ? categoriesPayload.categories : [])
+          const info = statsPayload?.refresh
+          if (info) {
+            setRefreshStatus(info)
+            if (info.dataVersion && !lastDataVersion.current) lastDataVersion.current = info.dataVersion
+          }
         }).catch((err) => {
           if (!cancelled) console.warn('[dsh-mall] stats/categories failed', err)
         })
@@ -474,6 +490,61 @@ window.__ModuleLoader__.load({
       }, [selectedId, reloadTick])
 
       const refresh = useCallback(() => setReloadTick((tick) => tick + 1), [])
+
+      // The host refreshes the upstream catalog on its own timer. Poll a tiny
+      // status document so an open panel swaps in the new result list without
+      // requiring a restart or a manual page refresh.
+      useEffect(() => {
+        let cancelled = false
+        const check = async () => {
+          try {
+            const info = await getJson('dsh-mall/api/refresh')
+            if (cancelled || !info) return
+            setRefreshStatus(info)
+            const incoming = info.dataVersion || null
+            if (incoming && lastDataVersion.current && incoming !== lastDataVersion.current) {
+              lastDataVersion.current = incoming
+              setReloadTick((tick) => tick + 1)
+              showToast(`目录已自动更新${info.sourceUpdated ? `：${info.sourceUpdated}` : ''}`)
+            } else if (incoming && !lastDataVersion.current) {
+              lastDataVersion.current = incoming
+            }
+          } catch {
+            // Keep serving the current list; the next poll retries.
+          }
+        }
+        check()
+        const timer = setInterval(check, 30000)
+        return () => { cancelled = true; clearInterval(timer) }
+      }, [showToast])
+
+      const syncCatalog = useCallback(async () => {
+        if (syncing) return
+        setSyncing(true)
+        try {
+          const response = await fetch(apiPath('dsh-mall/api/refresh'), { method: 'POST', cache: 'no-store' })
+          let payload = null
+          try { payload = await response.json() } catch { payload = null }
+          const info = payload?.status || payload
+          if (info && typeof info === 'object' && 'dataVersion' in info) setRefreshStatus(info)
+          if (!response.ok || payload?.ok === false) {
+            throw new Error(payload?.message || info?.error || `HTTP ${response.status}`)
+          }
+          const incoming = info?.dataVersion || null
+          const changed = Boolean(incoming && incoming !== lastDataVersion.current)
+          if (incoming) lastDataVersion.current = incoming
+          if (changed) {
+            setReloadTick((tick) => tick + 1)
+            showToast(`目录已更新${info?.sourceUpdated ? `：${info.sourceUpdated}` : '到最新版'}`)
+          } else {
+            showToast(payload?.notModified ? '目录已是最新（上游未变化）' : '目录已是最新版本')
+          }
+        } catch (err) {
+          showToast(`同步失败：${String(err?.message || err).slice(0, 72)}`)
+        } finally {
+          setSyncing(false)
+        }
+      }, [syncing, showToast])
 
       const openManager = useCallback(() => {
         const ok = onOpenManager?.()
@@ -925,10 +996,18 @@ window.__ModuleLoader__.load({
           h('div', { className: 'dm-note' },
             '体检结果来自社区目录的能力扫描，不是安全认证。安装前请核对源码、版本和作者。',
             h('br', null),
-            stats ? `目录快照 ${stats.snapshotUpdated || '未知'} · ${fullNumber(stats.total)} 个条目 · 来源 ${stats.source || '社区目录'}` : ''
+            stats ? `目录快照 ${stats.snapshotUpdated || '未知'} · ${fullNumber(stats.total)} 个条目 · 来源 ${stats.source || '社区目录'}` : '',
+            refreshSummary ? h('br', null) : null,
+            refreshSummary
           )
         )
       }
+
+      const refreshSummary = refreshStatus
+        ? refreshStatus.enabled
+          ? `目录自动同步：每 ${Math.max(1, Math.round((refreshStatus.intervalMs || 3600000) / 60000))} 分钟检查一次${refreshStatus.lastSuccessAt ? ` · 上次成功 ${syncTime(refreshStatus.lastSuccessAt)}` : ''}${refreshStatus.error ? ` · 上次失败：${String(refreshStatus.error).slice(0, 80)}` : ''}${refreshStatus.persistError ? ' · 本地缓存写入失败' : ''}`
+          : '目录自动同步已关闭（可用右上角按钮手动同步）'
+        : ''
 
       return h('div', { className: 'dm-root' },
         h('div', { className: 'dm-top' },
@@ -957,7 +1036,12 @@ window.__ModuleLoader__.load({
           ),
           h('span', { className: 'dm-top-spacer' }),
           installedCount ? h('span', { className: 'dm-installed-chip' }, `已装 ${installedCount}`) : null,
-          h('button', { type: 'button', className: 'dm-icon-btn', title: '刷新目录', 'aria-label': '刷新目录', onClick: refresh },
+          h('button', {
+            type: 'button', className: `dm-icon-btn${syncing ? ' busy' : ''}`,
+            title: syncing ? '正在同步最新目录…' : '立即同步最新目录',
+            'aria-label': '同步最新目录', 'aria-busy': syncing, disabled: syncing,
+            onClick: syncCatalog
+          },
             h(RefreshGlyph, { size: 14 })
           )
         ),

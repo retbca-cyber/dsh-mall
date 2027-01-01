@@ -54,7 +54,7 @@ test('plugin host is served under the DSH mount prefix with same-origin framing'
   const health = await fetch(mounted.url + '/dsh-mall/api/health').then((res) => res.json());
   assert.equal(health.ok, true);
   assert.equal(health.service, 'dsh-mall');
-  assert.equal(health.version, '0.3.2');
+  assert.equal(health.version, '0.3.3');
 
   const plan = await fetch(mounted.url + '/dsh-mall/api/preflight?id=' + encodeURIComponent('dsh-market/dsh-market'));
   assert.equal(plan.status, 200);
@@ -83,12 +83,19 @@ test('host plugin registers an owner-only /dsh-mall prefix route', async () => {
       }
     }
   };
-  hostPlugin.apply({
-    inject(services, callback) {
-      assert.deepEqual(services, ['webServer']);
-      callback(scoped);
-    }
-  });
+  const previousRefresh = process.env.DSH_MALL_REFRESH;
+  process.env.DSH_MALL_REFRESH = '0';
+  try {
+    hostPlugin.apply({
+      inject(services, callback) {
+        assert.deepEqual(services, ['webServer']);
+        callback(scoped);
+      }
+    });
+  } finally {
+    if (previousRefresh === undefined) delete process.env.DSH_MALL_REFRESH;
+    else process.env.DSH_MALL_REFRESH = previousRefresh;
+  }
   assert.equal(route.kind, 'prefix');
   assert.equal(route.path, '/dsh-mall');
   assert.equal(route.auth, 'required');
@@ -113,7 +120,7 @@ test('host plugin registers an owner-only /dsh-mall prefix route', async () => {
   await route.handler({ url: '/dsh-mall/api/health', method: 'GET' }, allowed, { principal: { kind: 'owner' } });
   assert.equal(allowed.state.status, 200);
   assert.equal(JSON.parse(allowed.state.body).service, 'dsh-mall');
-  assert.equal(JSON.parse(allowed.state.body).version, '0.3.2');
+  assert.equal(JSON.parse(allowed.state.body).version, '0.3.3');
   for (const dispose of disposers) dispose();
 });
 

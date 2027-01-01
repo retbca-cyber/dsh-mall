@@ -3,7 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { DEFAULT_CATALOG_PATH, installSpecForPlugin, loadMarket, MARKET_ROOT } from './lib/market.mjs';
+import { DEFAULT_CATALOG_PATH, installSpecForPlugin, MARKET_ROOT } from './lib/market.mjs';
+import { CatalogUpdater } from './lib/catalog-updater.mjs';
+import { buildMarketIndex } from './lib/index-builder.mjs';
 
 const PUBLIC_DIR = path.join(MARKET_ROOT, 'public');
 const pkg = JSON.parse(fs.readFileSync(path.join(MARKET_ROOT, 'package.json'), 'utf8'));
@@ -86,8 +88,19 @@ function runDshInstall(spec, profile) {
   });
 }
 
-export function createApp({ catalogPath = process.env.DSH_PLUGIN_CENTER_CATALOG || DEFAULT_CATALOG_PATH, distIndexPath = path.join(MARKET_ROOT, 'dist', 'index.json'), basePath = '' } = {}) {
-  const market = loadMarket(catalogPath);
+export function createApp({
+  catalogPath = process.env.DSH_PLUGIN_CENTER_CATALOG || null,
+  distIndexPath = path.join(MARKET_ROOT, 'dist', 'index.json'),
+  basePath = '',
+  refreshOptions = {}
+} = {}) {
+  const updater = new CatalogUpdater({
+    catalogPath,
+    marketVersion: pkg.version,
+    ...refreshOptions
+  });
+  const currentMarket = () => updater.market;
+  let indexCache = { version: null, body: null };
   const mountBase = basePath ? `/${String(basePath).replace(/^\/+|\/+$/g, '')}` : '';
   const embeddable = Boolean(mountBase);
 
@@ -111,20 +124,32 @@ export function createApp({ catalogPath = process.env.DSH_PLUGIN_CENTER_CATALOG 
       pathname = rawPathname.slice(mountBase.length) || '/';
     }
     if (req.method === 'GET' && pathname === '/api/health') {
-      return sendJson(res, 200, { ok: true, service: 'dsh-mall', version: pkg.version, time: new Date().toISOString() });
+      return sendJson(res, 200, {
+        ok: true, service: 'dsh-mall', version: pkg.version,
+        catalogUpdated: updater.status().sourceUpdated, time: new Date().toISOString()
+      });
     }
-    if (req.method === 'GET' && pathname === '/api/stats') return sendJson(res, 200, market.stats());
-    if (req.method === 'GET' && pathname === '/api/categories') return sendJson(res, 200, { categories: market.categories() });
-    if (req.method === 'GET' && pathname === '/api/collections') return sendJson(res, 200, { collections: market.collections() });
+    if (req.method === 'GET' && pathname === '/api/refresh') {
+      return sendJson(res, 200, updater.status());
+    }
+    if (req.method === 'POST' && pathname === '/api/refresh') {
+      const result = await updater.refresh(true);
+      return sendJson(res, result.ok ? 200 : 502, result);
+    }
+    if (req.method === 'GET' && pathname === '/api/stats') {
+      return sendJson(res, 200, { ...currentMarket().stats(), refresh: updater.status() });
+    }
+    if (req.method === 'GET' && pathname === '/api/categories') return sendJson(res, 200, { categories: currentMarket().categories() });
+    if (req.method === 'GET' && pathname === '/api/collections') return sendJson(res, 200, { collections: currentMarket().collections() });
     if (req.method === 'GET' && pathname === '/api/plugins') {
       const page = Number(url.searchParams.get('page') || 1);
       const limit = Number(url.searchParams.get('limit') || 24);
       const query = Object.fromEntries(['q', 'category', 'safety', 'sort'].map((k) => [k, url.searchParams.get(k) || '']));
-      return sendJson(res, 200, market.search({ ...query, page, limit }));
+      return sendJson(res, 200, currentMarket().search({ ...query, page, limit }));
     }
     if (req.method === 'GET' && pathname === '/api/preflight') {
       const id = url.searchParams.get('id') || '';
-      const plan = market.preflight(id, { profile: url.searchParams.get('profile') || 'web' });
+      const plan = currentMarket().preflight(id, { profile: url.searchParams.get('profile') || 'web' });
       return plan ? sendJson(res, 200, plan) : sendJson(res, 404, { error: 'PLUGIN_NOT_FOUND', message: '没有找到这个插件' });
     }
     if (req.method === 'GET' && pathname.startsWith('/api/plugins/')) {
@@ -132,15 +157,34 @@ export function createApp({ catalogPath = process.env.DSH_PLUGIN_CENTER_CATALOG 
       const slash = rest.lastIndexOf('/');
       const hasAction = slash > 0 && rest.slice(slash + 1) === 'preflight';
       const id = hasAction ? rest.slice(0, slash) : rest;
-      const p = market.getPlugin(id);
+      const p = currentMarket().getPlugin(id);
       if (!p) return sendJson(res, 404, { error: 'PLUGIN_NOT_FOUND', message: '没有找到这个插件' });
       if (hasAction) {
-        const plan = market.preflight(p.id, { profile: url.searchParams.get('profile') || 'web' });
+        const plan = currentMarket().preflight(p.id, { profile: url.searchParams.get('profile') || 'web' });
         return sendJson(res, 200, plan);
       }
-      return sendJson(res, 200, market.detail(p.id, { profile: url.searchParams.get('profile') || 'web' }));
+      return sendJson(res, 200, currentMarket().detail(p.id, { profile: url.searchParams.get('profile') || 'web' }));
     }
     if (req.method === 'GET' && pathname === '/api/index.json') {
+      const version = updater.status().dataVersion;
+      if (indexCache.version !== version) {
+        try {
+          const built = buildMarketIndex(currentMarket());
+          indexCache = { version, body: JSON.stringify(built.index) };
+        } catch (error) {
+          console.warn('[dsh-mall] could not build live official index:', error?.message || error);
+          indexCache = { version, body: null };
+        }
+      }
+      if (indexCache.body) {
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Content-Length': Buffer.byteLength(indexCache.body),
+          'Cache-Control': 'no-store'
+        });
+        res.end(indexCache.body);
+        return;
+      }
       if (!fs.existsSync(distIndexPath)) return sendJson(res, 404, { error: 'INDEX_NOT_BUILT', message: '请先运行 npm run build:index' });
       return sendFile(res, distIndexPath, 'application/json; charset=utf-8');
     }
@@ -154,7 +198,7 @@ export function createApp({ catalogPath = process.env.DSH_PLUGIN_CENTER_CATALOG 
       const body = await readBody(req);
       const id = String(body.id || '');
       const profile = String(body.profile || 'web');
-      const p = market.getPlugin(id);
+      const p = currentMarket().getPlugin(id);
       if (!p) return sendJson(res, 404, { ok: false, code: 'PLUGIN_NOT_FOUND', message: '没有找到这个插件' });
       if (!/^[A-Za-z0-9._-]+$/.test(profile)) return sendJson(res, 400, { ok: false, code: 'BAD_PROFILE', message: 'profile 名称不合法' });
       const spec = installSpecForPlugin(p);
@@ -182,7 +226,7 @@ export function createApp({ catalogPath = process.env.DSH_PLUGIN_CENTER_CATALOG 
     res.end('404 · 这里没有插件，只有一条死路。');
   }
 
-  return async (req, res) => {
+  const handler = async (req, res) => {
     try {
       await handle(req, res);
     } catch (error) {
@@ -192,20 +236,35 @@ export function createApp({ catalogPath = process.env.DSH_PLUGIN_CENTER_CATALOG 
       sendJson(res, status, { error: 'INTERNAL_ERROR', message: status === 500 ? '服务内部错误，请查看终端日志。' : String(error.message || error) });
     }
   };
+  handler.updater = updater;
+  handler.startRefresh = () => updater.start();
+  handler.stopRefresh = () => updater.stop();
+  handler.refreshNow = (force = true) => updater.refresh(force);
+  handler.getRefreshStatus = () => updater.status();
+  handler.getMarket = () => currentMarket();
+  handler.catalogPath = updater.cachePath;
+  return handler;
 }
 
-export function startServer({ port = Number(process.env.PORT || DEFAULT_PORT), host = process.env.HOST || '127.0.0.1', catalogPath, distIndexPath, basePath = '' } = {}) {
+export function startServer({ port = Number(process.env.PORT || DEFAULT_PORT), host = process.env.HOST || '127.0.0.1', catalogPath, distIndexPath, basePath = '', refreshOptions = {} } = {}) {
   return new Promise((resolve, reject) => {
-    const handler = createApp({ catalogPath, distIndexPath, basePath });
+    const handler = createApp({ catalogPath, distIndexPath, basePath, refreshOptions });
     const server = http.createServer(handler);
-    server.once('error', reject);
+    server.once('error', (error) => {
+      handler.stopRefresh();
+      reject(error);
+    });
     server.listen(port, host, () => {
+      handler.startRefresh();
       const address = server.address();
       const shownHost = host === '0.0.0.0' ? '127.0.0.1' : host;
       resolve({
-        server, handler, catalogPath: catalogPath || DEFAULT_CATALOG_PATH,
+        server, handler, catalogPath: catalogPath || handler.catalogPath || DEFAULT_CATALOG_PATH,
         url: `http://${shownHost}:${address.port}`,
-        close: () => new Promise((done) => server.close(() => done()))
+        close: () => new Promise((done) => {
+          handler.stopRefresh();
+          server.close(() => done());
+        })
       });
     });
   });

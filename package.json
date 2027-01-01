@@ -1,6 +1,6 @@
 {
   "name": "dsh-mall",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "DSH插件市场：装进 DSH 里的插件市场，来源透明、能力可见、安装前可体检，支持 DSH 原生一键安装。",
   "type": "module",
   "main": "lib/index.js",
@@ -55,7 +55,7 @@
     "build": "node scripts/build-index.mjs",
     "verify:index": "node scripts/verify-official-index.mjs",
     "test": "node --test test/*.test.mjs",
-    "check": "node --check server.mjs && node --check lib/index.js && node --check lib/market.mjs && node --check lib/index-builder.mjs && node --check client/client.js && node --check public/app.js && node --test test/*.test.mjs"
+    "check": "node --check server.mjs && node --check lib/index.js && node --check lib/market.mjs && node --check lib/index-builder.mjs && node --check lib/catalog-source.mjs && node --check lib/catalog-updater.mjs && node --check client/client.js && node --check public/app.js && node --test test/*.test.mjs"
   },
   "files": [
     "bin",
