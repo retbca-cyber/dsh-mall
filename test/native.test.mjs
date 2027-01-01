@@ -1,5 +1,6 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { installSpecForPlugin, loadMarket } from '../lib/market.mjs';
 import hostPlugin from '../lib/index.js';
 import { startServer } from '../server.mjs';
@@ -53,7 +54,7 @@ test('plugin host is served under the DSH mount prefix with same-origin framing'
   const health = await fetch(mounted.url + '/dsh-mall/api/health').then((res) => res.json());
   assert.equal(health.ok, true);
   assert.equal(health.service, 'dsh-mall');
-  assert.equal(health.version, '0.3.0');
+  assert.equal(health.version, '0.3.1');
 
   const plan = await fetch(mounted.url + '/dsh-mall/api/preflight?id=' + encodeURIComponent('dsh-market/dsh-market'));
   assert.equal(plan.status, 200);
@@ -112,6 +113,19 @@ test('host plugin registers an owner-only /dsh-mall prefix route', async () => {
   await route.handler({ url: '/dsh-mall/api/health', method: 'GET' }, allowed, { principal: { kind: 'owner' } });
   assert.equal(allowed.state.status, 200);
   assert.equal(JSON.parse(allowed.state.body).service, 'dsh-mall');
-  assert.equal(JSON.parse(allowed.state.body).version, '0.3.0');
+  assert.equal(JSON.parse(allowed.state.body).version, '0.3.1');
   for (const dispose of disposers) dispose();
+});
+
+test('native client opens from the left sidebar as a real React panel, not an iframe', () => {
+  const source = fs.readFileSync(new URL('../client/client.js', import.meta.url), 'utf8');
+  const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+
+  assert.match(source, /inject:\s*\['slots',\s*'remote',\s*'remote:pluginManager'\]/);
+  assert.match(source, /name:\s*'main'/);
+  assert.match(source, /name:\s*'sidebar\.panellist'/);
+  assert.match(source, /label:\s*\(\)\s*=>\s*'DSH 集市'/);
+  assert.match(source, /remote\.installBundle\(/);
+  assert.doesNotMatch(source, /createElement\(['"]iframe['"]|h\(['"]iframe['"]|<iframe/i);
+  assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-plugin-manager'));
 });

@@ -18,8 +18,8 @@ data/curated.json ─┐
 - **领域逻辑**：`lib/market.mjs` 不依赖 HTTP 或 DOM，负责规范化、统计、搜索、筛选、合集、安装预检。测试可以直接调用它。
 - **传输层**：`server.mjs` 只做 HTTP 路由、静态文件、JSON 响应和安全头，支持 `basePath` 挂载；CLI 直接调用 `Market`。
 - **原生宿主**：`lib/index.js` 是 DSH 宿主插件，在 DSH 自己的 WebServer 上以 `/dsh-mall` 前缀挂载同一个 `createApp()`；只有 `owner` 可访问。
-- **原生客户端**：`client/client.js` 注册 `plugins.tab`（`id: dsh-mall`）与 `settings.section`，用 iframe 嵌入同一套页面，并通过 `postMessage` 把经过校验的单一安装规格交给 DSH 的 `ownerProps.install`。
-- **前端**：`public/` 是零构建的 HTML/CSS/JS，使用相对 `api/*` 路径（兼容 DSH 的 `dsh-app://` 与反向代理前缀），用 DOM API 渲染所有动态文本（不使用 `innerHTML` 注入插件描述）。
+- **原生客户端**：`client/client.js` 是一套独立的原生 React 工具面板。它在 `sidebar.panellist` 注册左侧入口（`id: dsh-mall`），在 `main` 注册同 key 的主工作区面板；不注册插件页/设置页标签，不嵌入 iframe，不加载 `public/` 的 HTML。它通过 `ctx.remote.pluginManager` 读取已装插件并调用 `installBundle` / `cancelInstall`。
+- **独立网页前端**：`public/` 是零构建的 HTML/CSS/JS，由独立服务或宿主同源路由提供，仅作为浏览器版可选入口。它自己调用根相对（base 感知）`api/*` 路径，用 DOM API 渲染所有动态文本（不使用 `innerHTML` 注入插件描述），与原生面板不是同一套 UI。
 
 ## 目录职责
 
@@ -29,14 +29,14 @@ data/curated.json ─┐
 | `lib/index.js` | DSH 宿主插件：挂载 `/dsh-mall`，懒加载目录，owner 访问控制 |
 | `lib/index-builder.mjs` | 把精简目录转换为 DSH 官方格式 1 索引；`validateMarketIndexShape()` |
 | `server.mjs` | 本地 HTTP 服务、`/api/*`、静态文件 allowlist、可选安装入口 |
-| `client/client.js` | DSH 客户端插件：注册插件页/设置页入口、iframe 嵌入、安装消息桥 |
+| `client/client.js` | DSH 原生客户端：注册左侧栏入口和 main 面板（React，非 iframe），调用 pluginManager 安装/取消 |
 | `cordis.patch.yml` | DSH bundle patch，把 `dsh-mall` 插入 profile 层栈 |
 | `bin/dsh-mall.mjs` | `serve` / `search` / `preflight` / `stats` / `version` 命令 |
 | `scripts/build-catalog.mjs` | 读取上游快照和 `curated.json`，生成精简目录和元数据 |
 | `scripts/build-index.mjs` | 生成 `dist/index.json`、`dist/build-report.json` |
 | `scripts/verify-official-index.mjs` | 可选：用 DSH 官方 `parseMarketIndex` 校验索引 |
-| `public/` | 静态前端：首页、筛选、合集、详情抽屉、复制命令、toast |
-| `test/` | 市场逻辑、原生宿主挂载、HTTP 服务、官方索引 |
+| `public/` | 独立网页版：首页、筛选、合集、详情抽屉、复制命令、toast |
+| `test/` | 市场逻辑、原生宿主挂载、左侧栏/非 iframe 回归、HTTP 服务、官方索引 |
 
 ## 搜索与筛选
 
@@ -97,7 +97,7 @@ data/curated.json ─┐
 
 ## 可选安装入口
 
-在 DSH 内，页面不调用这个 HTTP 安装接口，而是用 `window.parent.postMessage({type:'dsh-mall:install', spec, title, version})` 把 `preflight.spec` 交给宿主客户端；客户端校验消息来自自己的 iframe、并按同一白名单正则校验 spec，然后调用 `ownerProps.install({spec, title, version})`。安装进度、取消、兼容性、构建脚本批准全部由 DSH 官方插件管理器负责。
+在 DSH 内，原生面板不调用这个 HTTP 安装接口。用户点“安装”后，React 客户端用 `installSpecForPlugin()` 派生的 `spec` 再经 `isSafeInstallSpec()` 校验，然后直接调用 `remote.installBundle(spec, { enabled: true, requestId })`。下载、取消、兼容性校验和构建脚本审批仍由 DSH 自己的插件管理器执行；面板显示安装中/完成/取消/错误状态，必要时引导用户“打开插件管理”。这条路径不经过 iframe、`postMessage` 或 `ownerProps.install`。
 
 独立网页的 `POST /api/install`：
 

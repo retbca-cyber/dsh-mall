@@ -9,20 +9,19 @@
 
 **简体中文** | [English](README.en.md)
 
-DSH 集市是一个**能直接装进 DSH 的原生插件市场**，同时也保留独立网页版。它把“插件多”变成“知道怎么选”：每张卡片先告诉你来源、能做什么、有没有红线提示；装进 DSH 后，点一下“一键安装”就交给 DSH 官方安装流程，不用再复制命令。
+DSH 集市是一个**直接长在 DSH 左侧栏里的原生插件市场**。打开后不是把网页塞进 iframe，而是 DSH 内的原生 React 工具面板：左边即时搜索和紧凑列表，右边插件详情与安装前体检；点“安装”直接调用 DSH 的插件管理服务，不用复制命令。独立网页版仍然保留，但只是可选入口。
 
 > 免费、开源、社区项目，不是 DeepSeek 官方产品。浏览、搜索、预检都在本机完成，**不调用模型，不花 Token**。
 
-![DSH 集市首页](docs/preview-home.png)
-
 ## 在 DSH 里直接用（推荐）
 
-DSH 集市本身就是一个 DSH 原生插件。安装后，DSH 的**插件页**会出现「DSH 集市」标签，**设置页**也有一个入口；打开后和独立网页版是同一套界面，但卡片上的“一键安装”是真的：
+安装后，DSH **左侧栏**会出现「DSH 集市」入口（与「插件」「插件市场」并列）；点一下就在主工作区打开原生面板。它和独立网页版不是同一套界面：原生版按“工具”设计，首屏就是可搜索、可筛选、键盘可达的插件列表，没有宣传页、没有花哨动效、没有 iframe。
 
-- 点击“一键安装”后，页面只把一个**经过安全校验的单一安装规格**交给 DSH 官方的 `ownerProps.install`；
-- 进度、结果、取消、构建脚本批准和兼容性检查都走 DSH 自己的插件管理器；
-- 集市不执行任意 shell，也不会绕过 DSH 的安装校验；
-- 不支持一键安装的条目仍保留“复制安装命令”/“复制命令”的退路。
+- **先找**：输入关键词即时过滤，支持中文同义词、分类、体检状态和排序。
+- **再核对**：右侧详情直接列出 npm/Release 来源、声明兼容性、能力标签、红线提示和 DSH 版本要求；数据来自同一份本地目录快照，浏览和体检不调用模型、不花 Token。
+- **一键装**：只把一个经过安全校验的**单一安装规格**（npm 包名+版本、Release tgz 或 `github:owner/repo`）交给 DSH 自己的 `pluginManager.installBundle`，安装进度、结果和取消按钮显示在面板内。
+- **不绕校验**：集市不执行任意 shell；需要 DSH 构建审批、兼容性处理或失败排查时，会明确拦截或报错，并提供「打开插件管理」进入官方页面，不会假装安装成功。
+- **保留退路**：不能一键安装的条目仍可复制安装命令、打开仓库或查看预检说明。
 
 ### 安装到 DSH
 
@@ -32,10 +31,10 @@ DSH 集市本身就是一个 DSH 原生插件。安装后，DSH 的**插件页**
 2. 在 DSH 的插件管理器里添加这个本地包/安装地址；或者在终端执行：
 
 ```bash
-dsh plugin --profile desktop add https://github.com/retbca-cyber/dsh-mall/releases/download/v0.3.0/dsh-mall-0.3.0.tgz
+dsh plugin --profile desktop add https://github.com/retbca-cyber/dsh-mall/releases/download/v0.3.1/dsh-mall-0.3.1.tgz
 ```
 
-3. 重启 DSH，或等待 HMR 重新组合。打开**插件**页，在“我的”右边就能看到「DSH 集市」；在**设置**页也可以打开同一个集市。
+3. 重启 DSH，或等待 HMR 重新组合。看**左侧栏**的「DSH 集市」入口，点开后即可搜索和安装，不必先去插件页或设置页。
 
 从源码开发时可以直接链接本机目录（HMR 会重新加载宿主和客户端）：
 
@@ -43,11 +42,11 @@ dsh plugin --profile desktop add https://github.com/retbca-cyber/dsh-mall/releas
 dsh plugin --profile desktop add link:<本机 dsh-mall 目录>
 ```
 
-> 本机已实测：在 DSH 0.4.0-rc.2 的插件页出现「DSH 集市」标签，页面统计、搜索、详情和“一键安装”均可用；一键安装会直接启动 DSH 官方安装窗口并显示 `插件名@版本` 与进度。
+> 本机已实测（DSH 0.4.0-rc.2）：左侧栏出现「DSH 集市」按钮；点击后原生面板显示 18,431 个条目，搜索“自动恢复”得到 49 个结果，首项详情正确显示 `DSH 对话自动恢复 v0.1.9`、来源、体检和安装按钮。安装动作直接调用 DSH 的 `pluginManager`，不依赖 iframe 或外部网页服务。
 
-### 两个入口共用同一份数据
+### 原生工具面板与独立网页版
 
-原生插件通过 DSH 自己的 WebServer 挂载在 `/dsh-mall/`，只允许本机 owner 访问；它和独立网页服务读取同一份 `data/catalog.json`、使用同一套 API 和界面。独立网页版仍适合不装插件、想用浏览器打开或给其它工具提供索引源的场景。
+原生面板直接读取自己的宿主路由 `/dsh-mall/api/*`，只允许本机 owner 访问；界面是 `client/client.js` 里的原生 React 组件，不加载 `public/` 的网页版 HTML，也没有 iframe。独立网页版仍适合不装插件、想用浏览器打开或给其它工具提供索引源；它提供同一份 `data/catalog.json` 数据和同一套 HTTP API，但界面独立存在，网页默认不开放远程安装。
 
 ## 一眼看懂
 
@@ -58,9 +57,9 @@ dsh plugin --profile desktop add link:<本机 dsh-mall 目录>
 - **官方索引格式兼容**：`dist/index.json` 是可选的附加产物，当前 9,585 个版本，并通过本机 DSH 的 `parseMarketIndex` 校验。
 - **零运行时依赖**：一个静态前端 + 一个 Node HTTP 服务，不需要装数据库，也不需要构建。
 
-## 界面
+## 独立网页版界面（可选）
 
-首页是浏览与决策，详情抽屉是“安装前体检”。
+以下截图属于独立网页版，不是 DSH 左侧栏里的原生面板。原生面板以紧凑列表和详情分栏为主，入口、操作与网页版不同。
 
 | 首页：搜索、合集、场景筛选 | 详情：来源、能力、预检、安装命令 |
 | --- | --- |
@@ -154,7 +153,7 @@ node scripts/verify-official-index.mjs \
 - 编辑精选由作者自述能力，卡片和详情都会标明“作者自述”。
 - `未扫描` 就是没有扫描记录，不会假装成安全。
 - 安装预检会检查：是否为可安装规格、声明兼容性、目录里的红线提示。**不会真的下载包、扫描源码或执行沙箱审计**。
-- DSH 内的一键安装不会绕过 DSH：集市只把单一、安全的安装规格交给 `ownerProps.install`，真正的进度、取消、兼容性校验、构建脚本批准和失败提示都由 DSH 官方插件管理器负责。点击前仍请核对来源与版本。
+- DSH 内的一键安装不会绕过 DSH：集市只把单一、安全的安装规格交给 `pluginManager.installBundle`，下载、兼容性校验和构建脚本审批仍由 DSH 负责；集市面板显示安装进度、结果和取消按钮，需要构建审批或失败排查时引导到官方插件页。点击前仍请核对来源与版本。
 - 网页安装接口 `POST /api/install` 默认关闭（返回 403）。只有显式设置 `DSH_PLUGIN_CENTER_ALLOW_INSTALL=1` 才启用；启用后也只允许 npm 包、Release tgz、GitHub 仓库规格，并通过参数数组调用，不经过 shell。这仍不是沙箱，请只安装你信任的插件。
 - 本地服务默认只绑定 `127.0.0.1`，没有账号系统和云端同步，也没有遥测。
 
@@ -220,7 +219,7 @@ node scripts/verify-official-index.mjs --lib <path-to-dsh-plugin-market-index/li
 dsh-mall/
 ├── bin/                 # 命令行入口：stats / search / preflight / serve
 ├── client/
-│   └── client.js        # DSH 客户端：注册插件页/设置页标签，嵌入界面并转发安装
+│   └── client.js        # DSH 原生客户端：左侧栏入口 + main 工具面板（React，非 iframe）
 ├── data/
 │   ├── catalog.json     # 精简后的完整目录（运行时读取）
 │   ├── curated.json     # 人工精选和自述能力（唯一需要手改的数据）
@@ -243,7 +242,7 @@ dsh-mall/
 ## 开发与测试
 
 ```bash
-npm test          # 22 个测试：市场逻辑、原生插件挂载、HTTP API、官方索引
+npm test          # 23 个测试：市场逻辑、原生插件挂载、左侧栏回归、HTTP API、官方索引
 npm run check     # 语法检查 + 测试
 ```
 
@@ -259,7 +258,7 @@ npm test
 ## 贡献
 
 - 想补充/修正某个插件：改 `data/curated.json`（能力标签、红线、版本、安装来源），然后重新 `build:catalog` + `build:index`。
-- 想改搜索/筛选/界面：直接改 `lib/market.mjs` 或 `public/`，加测试，跑 `npm run check`。
+- 想改搜索/筛选/界面：原生面板改 `client/client.js`，独立网页改 `public/`；改完加测试并跑 `npm run check`。
 - 提交前请确认：没有把个人路径、真实 Token、未公开日志带进仓库。
 
 ## 声明

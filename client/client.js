@@ -1,181 +1,894 @@
 /**
- * DSH Mall client entry.
+ * DSH 集市 native client.
  *
- * Hand-written client bundle: no build step and no private UI primitives.
- * The marketplace UI itself is served by the host plugin on DSH's WebServer
- * and embedded here in a tab; installation is handed to DSH's official
- * plugin-manager dialog through the `plugins.tab` owner props.
+ * A real DSH panel, not an embedded web page:
+ * - a `sidebar.panellist` row opens the `main` panel on the left;
+ * - the panel is plain React rendered with DSH's own theme variables;
+ * - installing uses DSH's official `remote.pluginManager` API, so the
+ *   profile lock, build-script approval and restart handling stay in DSH.
  */
 window.__ModuleLoader__.load({
   id: 'dsh-mall',
   factory: (require) => {
-    const React = require('react');
-    const h = React.createElement;
-    const { useCallback, useEffect, useRef, useState } = React;
+    const React = require('react')
+    const h = React.createElement
+    const { useCallback, useEffect, useMemo, useRef, useState } = React
 
-    const PLUGIN = 'dsh-mall';
-    const ROUTE = 'dsh-mall/';
-    const MESSAGE_READY = 'dsh-mall:frame-ready';
-    const MESSAGE_NATIVE = 'dsh-mall:native-ready';
-    const MESSAGE_INSTALL = 'dsh-mall:install';
+    const PLUGIN_ID = 'dsh-mall'
+    const PANEL_ID = 'dsh-mall'
+    const STYLE_ID = 'dsh-mall-native-style'
 
-    const shellStyle = {
-      display: 'flex',
-      flexDirection: 'column',
-      flex: '1 1 auto',
-      width: '100%',
-      height: '100%',
-      minHeight: 'calc(100vh - 140px)',
-      overflow: 'hidden',
-      borderRadius: '14px',
-      border: '1px solid rgba(110, 168, 255, 0.16)',
-      background: '#071222',
-    };
-    const frameStyle = {
-      display: 'block',
-      flex: '1 1 auto',
-      width: '100%',
-      height: '100%',
-      minHeight: '640px',
-      border: '0',
-      background: '#071222',
-    };
+    const CSS = [
+      ".dm-root{height:100%;min-height:0;display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-module-platform,#17181c));color:var(--dsw-alias-label-primary,#eef0f4);font-size:13px;line-height:1.45;overflow:hidden}",
+      ".dm-root *{box-sizing:border-box}",
+      ".dm-top{flex:0 0 auto;display:flex;align-items:center;gap:12px;height:54px;padding:0 16px;border-bottom:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.22));background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-module-platform,#17181c))}",
+      ".dm-brand{display:flex;align-items:center;gap:9px;min-width:0;flex:0 0 auto}",
+      ".dm-brand-mark{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;color:var(--dsw-alias-brand-primary,#4d6bfe);background:color-mix(in srgb,currentColor 12%,transparent)}",
+      ".dm-brand-text{display:flex;flex-direction:column;line-height:1.15}",
+      ".dm-brand-title{font-size:14px;font-weight:650;letter-spacing:.02em}",
+      ".dm-brand-sub{font-size:10px;color:var(--dsw-alias-label-tertiary,#8b8f99);letter-spacing:.06em}",
+      ".dm-search{position:relative;flex:1 1 auto;max-width:560px;min-width:140px}",
+      ".dm-search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--dsw-alias-label-tertiary,#8b8f99);pointer-events:none;display:inline-flex}",
+      ".dm-search input{width:100%;height:34px;padding:0 34px 0 32px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.24));background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-module-platform,#1d1f24));color:inherit;font:inherit;outline:none}",
+      ".dm-search input::placeholder{color:var(--dsw-alias-label-tertiary,#8b8f99)}",
+      ".dm-search input:focus{border-color:var(--dsw-alias-brand-primary,#4d6bfe)}",
+      ".dm-search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:24px;height:24px;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-tertiary,#8b8f99);cursor:pointer;font-size:15px;line-height:1}",
+      ".dm-search-clear:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(128,128,128,.14));color:inherit}",
+      ".dm-top-spacer{flex:1 1 auto}",
+      ".dm-installed-chip{flex:0 0 auto;font-size:12px;color:var(--dsw-alias-label-secondary,#b8bbc3);white-space:nowrap}",
+      ".dm-icon-btn{flex:0 0 auto;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.24));border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary,#b8bbc3);cursor:pointer}",
+      ".dm-icon-btn:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(128,128,128,.14));color:var(--dsw-alias-label-primary,#fff)}",
+      ".dm-icon-btn:disabled{opacity:.55;cursor:default}",
+      ".dm-main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(300px,370px) minmax(0,1fr)}",
+      ".dm-list-pane{display:flex;flex-direction:column;min-height:0;min-width:0;border-right:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.2))}",
+      ".dm-tools{flex:0 0 auto;display:flex;gap:6px;padding:10px 10px 6px}",
+      ".dm-select{min-width:0;height:29px;padding:0 22px 0 8px;border:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.22));border-radius:6px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-module-platform,#1d1f24));color:var(--dsw-alias-label-primary,#eef0f4);font:inherit;font-size:12px;outline:none;cursor:pointer}",
+      ".dm-select:focus{border-color:var(--dsw-alias-brand-primary,#4d6bfe)}",
+      ".dm-select.grow{flex:1 1 auto}",
+      ".dm-list-summary{flex:0 0 auto;display:flex;justify-content:space-between;gap:8px;padding:0 14px 7px;font-size:11px;color:var(--dsw-alias-label-tertiary,#8b8f99)}",
+      ".dm-list{flex:1 1 auto;min-height:0;overflow:auto;padding:2px 7px 14px;scrollbar-width:thin}",
+      ".dm-item{display:block;width:100%;text-align:left;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;font:inherit;padding:9px 10px;cursor:pointer;margin:0 0 2px}",
+      ".dm-item:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(128,128,128,.1))}",
+      ".dm-item.active{background:var(--dsw-alias-bg-layer-3,var(--dsw-alias-bg-module-platform,#25272e));border-color:var(--dsw-alias-border-l2,rgba(128,128,128,.34))}",
+      ".dm-item-row{display:flex;align-items:center;gap:8px;min-width:0}",
+      ".dm-item-icon{flex:0 0 auto;width:26px;height:26px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-module-platform,#22242a));color:var(--dsw-alias-label-secondary,#b8bbc3);overflow:hidden}",
+      ".dm-item-icon img{width:100%;height:100%;object-fit:cover}",
+      ".dm-item-name{flex:1 1 auto;min-width:0;font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".dm-item-version{flex:0 0 auto;font-size:11px;color:var(--dsw-alias-label-tertiary,#8b8f99);font-family:var(--ds-font-family-code,ui-monospace,monospace)}",
+      ".dm-item-owner{margin-top:2px;font-size:11px;color:var(--dsw-alias-label-tertiary,#8b8f99);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      ".dm-item-desc{margin:5px 0 0;color:var(--dsw-alias-label-secondary,#b8bbc3);font-size:12px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
+      ".dm-item-foot{display:flex;align-items:center;gap:6px;margin-top:6px;min-width:0}",
+      ".dm-mini-tag{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:1px 6px;border-radius:4px;font-size:10px;line-height:1.5;white-space:nowrap;color:var(--dsw-alias-label-secondary,#b8bbc3);border:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.24));background:transparent}",
+      ".dm-mini-tag.installed{color:var(--dsw-alias-state-success-primary,#2fb37a);border-color:color-mix(in srgb,currentColor 35%,transparent)}",
+      ".dm-mini-tag.warn{color:var(--dsw-alias-state-warn-primary,#d29a2e);border-color:color-mix(in srgb,currentColor 35%,transparent)}",
+      ".dm-mini-tag.high{color:var(--dsw-alias-state-error-primary,#e56060);border-color:color-mix(in srgb,currentColor 35%,transparent)}",
+      ".dm-mini-tag.clean{color:var(--dsw-alias-state-success-primary,#2fb37a)}",
+      ".dm-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:0 0 auto}",
+      ".dm-skeleton{padding:10px;margin-bottom:4px}",
+      ".dm-skeleton-line{height:10px;border-radius:4px;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-module-platform,#22242a));margin-bottom:6px;opacity:.75}",
+      ".dm-skeleton-line:nth-child(1){width:52%;height:12px}",
+      ".dm-skeleton-line:nth-child(2){width:76%}",
+      ".dm-skeleton-line:nth-child(3){width:34%;margin-bottom:0;height:8px}",
+      ".dm-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:48px 24px;text-align:center;color:var(--dsw-alias-label-secondary,#b8bbc3)}",
+      ".dm-empty-title{font-weight:600;color:var(--dsw-alias-label-primary,#eef0f4)}",
+      ".dm-empty-note{max-width:360px;font-size:12px;color:var(--dsw-alias-label-tertiary,#8b8f99);line-height:1.6}",
+      ".dm-detail-pane{min-width:0;min-height:0;overflow:auto;padding:20px 24px 36px;scrollbar-width:thin}",
+      ".dm-detail{max-width:820px}",
+      ".dm-detail-head{display:flex;align-items:flex-start;gap:12px}",
+      ".dm-detail-icon{flex:0 0 auto;width:48px;height:48px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-module-platform,#22242a));color:var(--dsw-alias-label-secondary,#b8bbc3);overflow:hidden}",
+      ".dm-detail-icon img{width:100%;height:100%;object-fit:cover}",
+      ".dm-detail-titlebox{flex:1 1 auto;min-width:0}",
+      ".dm-detail-title{margin:0;font-size:19px;line-height:1.3;font-weight:650;overflow-wrap:anywhere}",
+      ".dm-detail-owner{margin-top:4px;font-size:12px;color:var(--dsw-alias-label-tertiary,#8b8f99);overflow-wrap:anywhere}",
+      ".dm-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}",
+      ".dm-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:5px;border:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.24));font-size:11px;color:var(--dsw-alias-label-secondary,#b8bbc3);white-space:nowrap}",
+      ".dm-badge.clean{color:var(--dsw-alias-state-success-primary,#2fb37a)}",
+      ".dm-badge.notice{color:var(--dsw-alias-state-warn-primary,#d29a2e);border-color:color-mix(in srgb,currentColor 35%,transparent)}",
+      ".dm-badge.high{color:var(--dsw-alias-state-error-primary,#e56060);border-color:color-mix(in srgb,currentColor 35%,transparent)}",
+      ".dm-badge.installed{color:var(--dsw-alias-state-success-primary,#2fb37a)}",
+      ".dm-desc{margin:14px 0 0;color:var(--dsw-alias-label-secondary,#b8bbc3);font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}",
+      ".dm-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}",
+      ".dm-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 14px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.28));background:transparent;color:var(--dsw-alias-label-primary,#eef0f4);font:inherit;font-size:13px;font-weight:500;cursor:pointer;text-decoration:none;white-space:nowrap}",
+      ".dm-btn:hover{border-color:var(--dsw-alias-border-l2,rgba(128,128,128,.45));background:var(--dsw-alias-interactive-bg-hover,rgba(128,128,128,.1))}",
+      ".dm-btn:disabled{opacity:.55;cursor:default}",
+      ".dm-btn.primary{border-color:transparent;background:var(--dsw-alias-button-primary-fill,var(--dsw-alias-brand-primary,#4d6bfe));color:var(--dsw-alias-label-primary-foreground,#fff);font-weight:600}",
+      ".dm-btn.primary:hover{filter:brightness(1.07);background:var(--dsw-alias-button-primary-fill,var(--dsw-alias-brand-primary,#4d6bfe))}",
+      ".dm-btn.small{height:28px;padding:0 10px;font-size:12px;border-radius:6px}",
+      ".dm-btn.danger{color:var(--dsw-alias-state-error-primary,#e56060)}",
+      ".dm-spinner{width:13px;height:13px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:dm-spin .8s linear infinite}",
+      "@keyframes dm-spin{to{transform:rotate(360deg)}}",
+      "@media (prefers-reduced-motion:reduce){.dm-spinner{animation:none;border-right-color:currentColor;opacity:.6}}",
+      ".dm-alert{margin-top:14px;padding:10px 12px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.26));background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-module-platform,#1d1f24));font-size:12px;line-height:1.6}",
+      ".dm-alert.installing{border-color:color-mix(in srgb,var(--dsw-alias-brand-primary,#4d6bfe) 45%,transparent)}",
+      ".dm-alert.done{border-color:color-mix(in srgb,var(--dsw-alias-state-success-primary,#2fb37a) 45%,transparent)}",
+      ".dm-alert.error,.dm-alert.blocked{border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary,#e56060) 45%,transparent)}",
+      ".dm-alert-head{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--dsw-alias-label-primary,#eef0f4)}",
+      ".dm-alert-body{margin-top:4px;color:var(--dsw-alias-label-secondary,#b8bbc3);overflow-wrap:anywhere}",
+      ".dm-alert-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}",
+      ".dm-section{margin-top:22px;padding-top:16px;border-top:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.18))}",
+      ".dm-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;font-size:13px;font-weight:650}",
+      ".dm-section-title small{font-weight:400;font-size:11px;color:var(--dsw-alias-label-tertiary,#8b8f99)}",
+      ".dm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}",
+      ".dm-kv{min-width:0}",
+      ".dm-k{font-size:11px;color:var(--dsw-alias-label-tertiary,#8b8f99);margin-bottom:2px}",
+      ".dm-v{font-size:12px;color:var(--dsw-alias-label-primary,#eef0f4);overflow-wrap:anywhere;white-space:pre-wrap}",
+      ".dm-v.mono{font-family:var(--ds-font-family-code,ui-monospace,SFMono-Regular,Consolas,monospace)}",
+      ".dm-check{display:flex;gap:8px;padding:7px 0;align-items:flex-start}",
+      ".dm-check-mark{flex:0 0 auto;width:17px;height:17px;margin-top:1px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;background:color-mix(in srgb,var(--dsw-alias-state-success-primary,#2fb37a) 16%,transparent);color:var(--dsw-alias-state-success-primary,#2fb37a)}",
+      ".dm-check.warn .dm-check-mark{background:color-mix(in srgb,var(--dsw-alias-state-warn-primary,#d29a2e) 16%,transparent);color:var(--dsw-alias-state-warn-primary,#d29a2e)}",
+      ".dm-check-label{font-size:12px;color:var(--dsw-alias-label-primary,#eef0f4)}",
+      ".dm-check-detail{font-size:11px;color:var(--dsw-alias-label-tertiary,#8b8f99);margin-top:1px;line-height:1.55;overflow-wrap:anywhere}",
+      ".dm-riskbox{margin-top:8px;padding:8px 10px;border-radius:7px;background:color-mix(in srgb,var(--dsw-alias-state-warn-primary,#d29a2e) 9%,transparent);border:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary,#d29a2e) 30%,transparent);font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary,#b8bbc3)}",
+      ".dm-riskbox ul{margin:4px 0 0;padding-left:18px}",
+      ".dm-chips{display:flex;flex-wrap:wrap;gap:6px}",
+      ".dm-chip{padding:2px 8px;border-radius:5px;border:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.24));font-size:11px;color:var(--dsw-alias-label-secondary,#b8bbc3)}",
+      ".dm-code-row{display:flex;align-items:stretch;gap:6px}",
+      ".dm-code{flex:1 1 auto;min-width:0;padding:8px 10px;border-radius:7px;border:1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.22));background:var(--dsw-alias-bg-layer-2,var(--dsw-alias-bg-module-platform,#1d1f24));font-family:var(--ds-font-family-code,ui-monospace,SFMono-Regular,Consolas,monospace);font-size:11px;line-height:1.6;color:var(--dsw-alias-label-secondary,#b8bbc3);overflow-wrap:anywhere;white-space:pre-wrap}",
+      ".dm-note{margin-top:10px;font-size:11px;line-height:1.65;color:var(--dsw-alias-label-tertiary,#8b8f99)}",
+      ".dm-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:9999;padding:8px 14px;border-radius:8px;background:var(--dsw-alias-bg-layer-3,var(--dsw-alias-bg-module-platform,#2a2c33));border:1px solid var(--dsw-alias-border-l2,rgba(128,128,128,.4));color:var(--dsw-alias-label-primary,#eef0f4);font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.28)}",
+      "@media (max-width:860px){.dm-main{grid-template-columns:minmax(250px,320px) minmax(0,1fr)}.dm-detail-pane{padding:16px 16px 28px}.dm-top{gap:8px;padding:0 10px}.dm-brand-sub{display:none}}",
+      "@media (max-width:680px){.dm-main{grid-template-columns:1fr}.dm-list-pane{border-right:0}.dm-detail-pane{display:none}.dm-brand-title{font-size:13px}}"
+    ].join('\n')
+
+    function ensureStyles() {
+      let el = document.getElementById(STYLE_ID)
+      if (!el) {
+        el = document.createElement('style')
+        el.id = STYLE_ID
+        el.dataset.plugin = PLUGIN_ID
+        document.head.appendChild(el)
+      }
+      if (el.textContent !== CSS) el.textContent = CSS
+    }
+
+    function apiPath(relative) {
+      const url = new URL(String(relative).replace(/^\/+/, ''), document.baseURI)
+      return url.pathname + url.search
+    }
+
+    async function getJson(relative) {
+      const response = await fetch(apiPath(relative), { cache: 'no-store' })
+      let payload = null
+      try { payload = await response.json() } catch { payload = null }
+      if (!response.ok) {
+        const message = payload?.message || payload?.error || `HTTP ${response.status}`
+        const error = new Error(message)
+        error.status = response.status
+        throw error
+      }
+      return payload
+    }
+
+    const SAFETY_TEXT = {
+      clean: '未发现红线',
+      notice: '有风险提示',
+      high: '高风险提示',
+      unknown: '未扫描'
+    }
+    const SOURCE_TEXT = {
+      npm: 'npm 包',
+      tarball: 'Release 包',
+      command: '安装命令',
+      directory: '仅目录'
+    }
+    const CAP_TEXT = {
+      'fs-read': '读取文件',
+      'fs-write': '写入文件',
+      env: '环境变量',
+      network: '网络访问',
+      llm: '调用模型',
+      shell: 'Shell 命令',
+      'dynamic-code': '动态代码',
+      'host-runtime': '宿主运行时',
+      credentials: '凭据/密钥',
+      subagent: '子代理'
+    }
+
+    function localized(value) {
+      if (value == null) return ''
+      if (typeof value === 'string') return value
+      if (typeof value === 'number' || typeof value === 'boolean') return String(value)
+      return value.zh || value.en || ''
+    }
+
+    function compactNumber(value) {
+      const n = Number(value) || 0
+      try {
+        return new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 1 }).format(n)
+      } catch {
+        return n.toLocaleString('zh-CN')
+      }
+    }
+
+    function fullNumber(value) {
+      return (Number(value) || 0).toLocaleString('zh-CN')
+    }
+
+    function safetyLabel(safety) {
+      const level = safety?.level || 'unknown'
+      return localized(safety?.label) || SAFETY_TEXT[level] || SAFETY_TEXT.unknown
+    }
+
+    function safeHttpUrl(value) {
+      if (!value) return null
+      try {
+        const url = new URL(String(value), document.baseURI)
+        return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null
+      } catch {
+        return null
+      }
+    }
+
+    function descriptionOf(p) {
+      return localized(p?.description) || '暂无简介'
+    }
+
+    function specOf(p) {
+      return p?.preflight?.spec || p?.installSpec || null
+    }
 
     function isSafeInstallSpec(spec) {
-      if (typeof spec !== 'string' || !spec || spec.length > 1000) return false;
-      if (/^github:[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(spec)) return true;
-      if (/^(?:@[A-Za-z0-9._-]+\/)?[A-Za-z0-9][A-Za-z0-9._-]*(?:@[~^]?[A-Za-z0-9._+-]+)?$/.test(spec)) return true;
-      if (/^https:\/\/[^\s"'<>]+\.tgz(?:\?[^\s"'<>]*)?$/i.test(spec)) return true;
-      return false;
-    }
-
-    function safeText(value, limit) {
-      return typeof value === 'string' ? value.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, limit) : '';
-    }
-
-    function frameUrl() {
-      try {
-        return new URL(ROUTE, document.baseURI).href;
-      } catch {
-        return `/${ROUTE}`;
+      if (typeof spec !== 'string') return false
+      const value = spec.trim()
+      if (!value || value.length > 2048) return false
+      if (/\s/.test(value)) return false
+      if (value.startsWith('https://')) {
+        try {
+          const url = new URL(value)
+          return url.protocol === 'https:'
+        } catch { return false }
       }
+      if (value.startsWith('github:')) return /^github:[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(?:#[^\s]+)?$/.test(value)
+      return /^(?:@[A-Za-z0-9_.-]+\/)?[A-Za-z0-9_.-]+(?:@[A-Za-z0-9_.+-]+)?$/.test(value)
     }
 
-    function MallFrame({ ownerProps }) {
-      const frameRef = useRef(null);
-      const installRef = useRef(ownerProps && ownerProps.install);
-      const [src, setSrc] = useState('');
+    async function copyText(text) {
+      if (navigator.clipboard?.writeText) {
+        try { await navigator.clipboard.writeText(text); return true } catch { /* fall back below */ }
+      }
+      const area = document.createElement('textarea')
+      area.value = text
+      area.style.position = 'fixed'
+      area.style.opacity = '0'
+      document.body.appendChild(area)
+      area.select()
+      let ok = false
+      try { ok = document.execCommand('copy') } catch { ok = false }
+      area.remove()
+      return ok
+    }
 
-      useEffect(() => {
-        installRef.current = ownerProps && ownerProps.install;
-      });
-      useEffect(() => {
-        setSrc(frameUrl());
-      }, []);
+    function MallGlyph({ size = 18 }) {
+      return h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': 'true' },
+        h('path', { d: 'M4.5 8.2 12 4l7.5 4.2v7.6L12 20l-7.5-4.2V8.2Z', stroke: 'currentColor', strokeWidth: 1.7, strokeLinejoin: 'round' }),
+        h('path', { d: 'M4.8 8.4 12 12.4l7.2-4M12 12.4V19.7', stroke: 'currentColor', strokeWidth: 1.7, strokeLinejoin: 'round' }),
+        h('circle', { cx: 18.6, cy: 5.4, r: 1.9, fill: 'currentColor' })
+      )
+    }
 
-      const postNativeReady = useCallback(() => {
-        const frame = frameRef.current;
-        const target = frame && frame.contentWindow;
-        if (!frame || !target) return;
-        let origin = '*';
+    function SearchGlyph({ size = 14 }) {
+      return h('svg', { width: size, height: size, viewBox: '0 0 20 20', fill: 'none', 'aria-hidden': 'true' },
+        h('circle', { cx: 8.6, cy: 8.6, r: 5.2, stroke: 'currentColor', strokeWidth: 1.6 }),
+        h('path', { d: 'm12.6 12.6 3.7 3.7', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' })
+      )
+    }
+
+    function RefreshGlyph({ size = 14 }) {
+      return h('svg', { width: size, height: size, viewBox: '0 0 20 20', fill: 'none', 'aria-hidden': 'true' },
+        h('path', { d: 'M16 7.2A6.6 6.6 0 1 0 16.4 12', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' }),
+        h('path', { d: 'M16.2 4.2v3.3h-3.3', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' })
+      )
+    }
+
+    function PluginIcon({ plugin, size = 26, className = 'dm-item-icon' }) {
+      const icon = safeHttpUrl(plugin?.icon)
+      const style = { width: size, height: size }
+      if (icon) return h('span', { className, style }, h('img', { src: icon, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer' }))
+      const initial = (localized(plugin?.title) || plugin?.name || '?').trim().slice(0, 1).toUpperCase()
+      return h('span', { className, style }, h('span', { style: { fontSize: Math.round(size * 0.42), fontWeight: 650 } }, initial))
+    }
+
+    function SafetyBadge({ safety }) {
+      const level = safety?.level || 'unknown'
+      const text = safetyLabel(safety)
+      const cls = level === 'clean' ? 'clean' : level === 'notice' ? 'warn' : level === 'high' ? 'high' : ''
+      return h('span', { className: `dm-mini-tag ${cls}`, title: text }, h('span', { className: 'dm-dot' }), text)
+    }
+
+    function ToolSelect({ value, onChange, options, label, className = '' }) {
+      return h('select', {
+        className: `dm-select ${className}`,
+        value,
+        'aria-label': label,
+        onChange: (event) => onChange(event.target.value)
+      }, options.map((option) => h('option', { key: option.value, value: option.value }, option.label)))
+    }
+
+    function MallPanel(props) {
+      const remote = props.remote
+      const onOpenManager = props.onOpenManager
+      const [queryInput, setQueryInput] = useState('')
+      const [query, setQuery] = useState('')
+      const [category, setCategory] = useState('')
+      const [safety, setSafety] = useState('')
+      const [sort, setSort] = useState('relevance')
+      const [page, setPage] = useState(1)
+      const [data, setData] = useState({ items: [], total: 0, pages: 1, page: 1 })
+      const [stats, setStats] = useState(null)
+      const [categories, setCategories] = useState([])
+      const [loading, setLoading] = useState(true)
+      const [error, setError] = useState('')
+      const [reloadTick, setReloadTick] = useState(0)
+      const [selectedId, setSelectedId] = useState(null)
+      const [detail, setDetail] = useState(null)
+      const [detailLoading, setDetailLoading] = useState(false)
+      const [detailError, setDetailError] = useState('')
+      const [installedMap, setInstalledMap] = useState({})
+      const [installing, setInstalling] = useState({ status: 'idle' })
+      const [toast, setToast] = useState('')
+      const [copied, setCopied] = useState(false)
+      const listSeq = useRef(0)
+      const detailSeq = useRef(0)
+      const installRequestRef = useRef(null)
+      const toastTimer = useRef(null)
+      const searchRef = useRef(null)
+
+      const showToast = useCallback((message) => {
+        setToast(message)
+        clearTimeout(toastTimer.current)
+        toastTimer.current = setTimeout(() => setToast(''), 2400)
+      }, [])
+
+      useEffect(() => () => clearTimeout(toastTimer.current), [])
+
+      // Debounced search: typing stays responsive; the previous request is
+      // aborted by sequence number when the next one fires.
+      useEffect(() => {
+        const timer = setTimeout(() => {
+          setQuery(queryInput.trim())
+          setPage(1)
+        }, 220)
+        return () => clearTimeout(timer)
+      }, [queryInput])
+
+      const loadInstalled = useCallback(async () => {
+        if (!remote?.listBundles) return
         try {
-          const url = new URL(frame.src);
-          origin = url.origin === 'null' ? '*' : url.origin;
-        } catch { /* keep '*' for opaque origins */ }
-        try {
-          target.postMessage({
-            type: MESSAGE_NATIVE,
-            install: typeof installRef.current === 'function',
-          }, origin);
-        } catch (error) {
-          console.warn('[dsh-mall] could not tell the embedded page about native install', error);
+          const result = await remote.listBundles({})
+          const list = Array.isArray(result) ? result : (result?.ok ? result.value : null)
+          if (!Array.isArray(list)) return
+          const map = {}
+          for (const bundle of list) {
+            if (bundle && typeof bundle.name === 'string') map[bundle.name] = bundle
+          }
+          setInstalledMap(map)
+        } catch (err) {
+          console.warn('[dsh-mall] could not read installed bundles', err)
         }
-      }, []);
+      }, [remote])
 
       useEffect(() => {
-        function onMessage(event) {
-          const frame = frameRef.current;
-          if (!frame || !frame.contentWindow || event.source !== frame.contentWindow) return;
-          const data = event.data;
-          if (!data || typeof data !== 'object') return;
-          if (data.type === MESSAGE_READY) {
-            postNativeReady();
-            return;
-          }
-          if (data.type !== MESSAGE_INSTALL) return;
-          const spec = typeof data.spec === 'string' ? data.spec.trim() : '';
-          if (!isSafeInstallSpec(spec)) {
-            console.warn('[dsh-mall] ignored an unsafe install spec', spec);
-            return;
-          }
-          if (typeof installRef.current !== 'function') {
-            console.warn('[dsh-mall] this host does not expose the official install dialog');
-            return;
-          }
+        loadInstalled()
+      }, [loadInstalled, reloadTick])
+
+      useEffect(() => {
+        let cancelled = false
+        Promise.all([
+          getJson('dsh-mall/api/stats'),
+          getJson('dsh-mall/api/categories')
+        ]).then(([statsPayload, categoriesPayload]) => {
+          if (cancelled) return
+          setStats(statsPayload)
+          setCategories(Array.isArray(categoriesPayload?.categories) ? categoriesPayload.categories : [])
+        }).catch((err) => {
+          if (!cancelled) console.warn('[dsh-mall] stats/categories failed', err)
+        })
+        return () => { cancelled = true }
+      }, [reloadTick])
+
+      useEffect(() => {
+        let cancelled = false
+        const seq = ++listSeq.current
+        setLoading(true)
+        setError('')
+        const params = new URLSearchParams({ limit: '40', page: String(page), sort })
+        if (query) params.set('q', query)
+        if (category) params.set('category', category)
+        if (safety) params.set('safety', safety)
+        getJson(`dsh-mall/api/plugins?${params.toString()}`).then((payload) => {
+          if (cancelled || seq !== listSeq.current) return
+          const items = Array.isArray(payload?.items) ? payload.items : []
+          setData({ ...payload, items })
+          setLoading(false)
+          setSelectedId((current) => items.some((item) => item.id === current) ? current : (items[0]?.id ?? null))
+        }).catch((err) => {
+          if (cancelled || seq !== listSeq.current) return
+          setLoading(false)
+          setError(err?.message || '目录加载失败')
+        })
+        return () => { cancelled = true }
+      }, [query, category, safety, sort, page, reloadTick])
+
+      useEffect(() => {
+        if (!selectedId) {
+          setDetail(null)
+          setDetailError('')
+          setDetailLoading(false)
+          return
+        }
+        const seq = ++detailSeq.current
+        setDetail(null)
+        setDetailLoading(true)
+        setDetailError('')
+        setCopied(false)
+        getJson(`dsh-mall/api/plugins/${encodeURIComponent(selectedId)}?profile=desktop`).then((payload) => {
+          if (seq !== detailSeq.current) return
+          setDetail(payload)
+          setDetailLoading(false)
+        }).catch((err) => {
+          if (seq !== detailSeq.current) return
+          setDetailLoading(false)
+          setDetailError(err?.message || '详情加载失败')
+        })
+      }, [selectedId, reloadTick])
+
+      const refresh = useCallback(() => setReloadTick((tick) => tick + 1), [])
+
+      const openManager = useCallback(() => {
+        const ok = onOpenManager?.()
+        if (!ok) showToast('请从左侧打开“插件”管理页')
+      }, [onOpenManager, showToast])
+
+      const selectedCard = useMemo(
+        () => data.items.find((item) => item.id === selectedId) || null,
+        [data.items, selectedId]
+      )
+
+      const installPlugin = async (p) => {
+        const spec = specOf(p)
+        const title = localized(p.title) || p.name || p.id
+        if (!remote?.installBundle) {
+          setInstalling({ status: 'error', pluginId: p.id, title, message: 'DSH 插件管理服务当前不可用，请从左侧插件管理页安装。' })
+          return
+        }
+        if (!spec || !isSafeInstallSpec(spec)) {
+          setInstalling({ status: 'error', pluginId: p.id, title, message: '这个条目没有可直接安装的来源，请打开仓库或查看安装命令。' })
+          return
+        }
+        let requestId
+        try {
+          requestId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `dsh-mall-${Date.now()}-${Math.random().toString(16).slice(2)}`
+        } catch {
+          requestId = `dsh-mall-${Date.now()}-${Math.random().toString(16).slice(2)}`
+        }
+        installRequestRef.current = requestId
+        setInstalling({ status: 'installing', pluginId: p.id, title, version: p.version || '', spec, requestId })
+        let result = null
+        try {
+          result = await remote.installBundle(spec, { enabled: true, requestId })
+        } catch (err) {
+          result = { ok: false, error: { code: 'operation-error', message: String(err?.message || err) } }
+        }
+        if (installRequestRef.current !== requestId) return
+        const requestLost = !result?.ok
+        if (requestLost) {
+          // The host may still be finishing; ask once for the recorded result.
           try {
-            installRef.current({
-              spec,
-              title: safeText(data.title, 240) || spec,
-              version: safeText(data.version, 80),
-            });
-          } catch (error) {
-            console.error('[dsh-mall] could not open DSH install dialog', error);
-          }
+            if (remote.waitForInstall) {
+              const recovered = await remote.waitForInstall(requestId)
+              if (recovered?.ok && recovered.value) result = { ok: true, value: recovered.value }
+            }
+          } catch { /* keep the original error */ }
         }
-        window.addEventListener('message', onMessage);
-        return () => window.removeEventListener('message', onMessage);
-      }, [postNativeReady]);
+        if (installRequestRef.current !== requestId) return
+        if (!result?.ok) {
+          const error = result?.error || {}
+          setInstalling({
+            status: 'error', pluginId: p.id, title, version: p.version || '', spec, requestId,
+            message: error.message || error.diagnostic || '安装没有完成，请查看 DSH 插件管理页的详细日志。'
+          })
+          return
+        }
+        const value = result.value || {}
+        if (value.application === 'cancelled') {
+          setInstalling({ status: 'cancelled', pluginId: p.id, title, spec })
+          return
+        }
+        if (value.application === 'failed' || value.error) {
+          const pending = Array.isArray(value.pendingBuilds) ? value.pendingBuilds : []
+          setInstalling({
+            status: pending.length ? 'blocked' : 'error', pluginId: p.id, title, version: value.version || p.version || '', spec, requestId,
+            pendingBuilds: pending,
+            message: value.error?.message || value.error?.diagnostic || '安装失败。请到 DSH 插件管理页查看原因。'
+          })
+          loadInstalled()
+          return
+        }
+        setInstalling({
+          status: 'done', pluginId: p.id, title,
+          version: value.version || p.version || '', spec, requestId,
+          application: value.application || 'applied',
+          restartReason: value.restartReason || '',
+          bundle: value.bundle || '',
+          pendingBuilds: Array.isArray(value.pendingBuilds) ? value.pendingBuilds : []
+        })
+        loadInstalled()
+        setReloadTick((tick) => tick + 1)
+      }
 
-      return h(
-        'div',
-        { className: 'dsh-mall-shell', style: shellStyle, 'data-plugin': PLUGIN },
-        h('iframe', {
-          ref: frameRef,
-          src: src || 'about:blank',
-          title: 'DSH 集市',
-          className: 'dsh-mall-frame',
-          style: frameStyle,
-          allow: 'clipboard-write',
-          onLoad: postNativeReady,
-        }),
-      );
+      const cancelInstall = async () => {
+        const requestId = installing.requestId
+        if (!requestId || !remote?.cancelInstall) return
+        try {
+          const result = await remote.cancelInstall(requestId)
+          if (result?.ok && result.value?.status === 'cancelled') {
+            installRequestRef.current = null
+            setInstalling((current) => current.requestId === requestId ? { ...current, status: 'cancelled' } : current)
+          } else if (result?.ok && result.value?.status === 'too-late') {
+            showToast('安装已进入收尾，稍等片刻')
+          }
+        } catch (err) {
+          showToast(String(err?.message || '取消失败'))
+        }
+      }
+
+      const categoryOptions = useMemo(() => [
+        { value: '', label: `全部分类${stats?.categories ? ` (${stats.categories})` : ''}` },
+        ...categories.map((c) => ({ value: c.id, label: `${localized(c.title) || c.id} (${fullNumber(c.count)})` }))
+      ], [categories, stats])
+
+      const safetyOptions = [
+        { value: '', label: '全部体检' },
+        { value: 'clean', label: '未发现红线' },
+        { value: 'notice', label: '有风险提示' },
+        { value: 'unknown', label: '未扫描' }
+      ]
+      const sortOptions = [
+        { value: 'relevance', label: '相关度' },
+        { value: 'downloads', label: '下载量' },
+        { value: 'stars', label: 'Star' },
+        { value: 'updated', label: '最近更新' },
+        { value: 'name', label: '名称' }
+      ]
+
+      const installedCount = Object.keys(installedMap).length
+
+      const renderList = () => {
+        if (loading && data.items.length === 0) {
+          return h('div', { className: 'dm-list', 'aria-busy': 'true' },
+            Array.from({ length: 7 }, (_, i) => h('div', { className: 'dm-skeleton', key: i },
+              h('div', { className: 'dm-skeleton-line' }),
+              h('div', { className: 'dm-skeleton-line' }),
+              h('div', { className: 'dm-skeleton-line' })
+            ))
+          )
+        }
+        if (error && data.items.length === 0) {
+          return h('div', { className: 'dm-empty' },
+            h('div', { className: 'dm-empty-title' }, '目录暂时加载失败'),
+            h('div', { className: 'dm-empty-note' }, error),
+            h('button', { type: 'button', className: 'dm-btn small', onClick: refresh }, '重试')
+          )
+        }
+        if (data.items.length === 0) {
+          return h('div', { className: 'dm-empty' },
+            h('div', { className: 'dm-empty-title' }, '没有找到匹配的插件'),
+            h('div', { className: 'dm-empty-note' }, '换个关键词，或把分类和体检筛选都切回“全部”。')
+          )
+        }
+        return h('div', { className: 'dm-list', role: 'list' }, data.items.map((p) => {
+          const key = p.npm || p.name
+          const installedInfo = installedMap[key]
+          const level = p.safety?.level || 'unknown'
+          const redlineCount = p.safety?.redlines?.length || 0
+          const title = localized(p.title) || p.name || p.id
+          return h('button', {
+            key: p.id,
+            type: 'button',
+            role: 'listitem',
+            className: `dm-item${selectedId === p.id ? ' active' : ''}`,
+            title: descriptionOf(p),
+            onClick: () => setSelectedId(p.id)
+          },
+            h('div', { className: 'dm-item-row' },
+              h(PluginIcon, { plugin: p, size: 26 }),
+              h('span', { className: 'dm-item-name' }, title),
+              p.version ? h('span', { className: 'dm-item-version' }, `v${p.version}`) : null
+            ),
+            h('div', { className: 'dm-item-owner' }, p.owner ? `${p.owner}${p.npm ? ' · ' + p.npm : ''}` : (p.npm || p.url || '')),
+            h('p', { className: 'dm-item-desc' }, descriptionOf(p)),
+            h('div', { className: 'dm-item-foot' },
+              installedInfo ? h('span', { className: 'dm-mini-tag installed' }, '已安装') : null,
+              level === 'clean'
+                ? h('span', { className: 'dm-mini-tag clean' }, '未发现红线')
+                : level === 'notice'
+                  ? h('span', { className: 'dm-mini-tag warn' }, '有风险提示')
+                  : level === 'high'
+                    ? h('span', { className: 'dm-mini-tag high' }, '高风险提示')
+                    : h('span', { className: 'dm-mini-tag' }, '未扫描'),
+              redlineCount ? h('span', { className: 'dm-mini-tag warn' }, `${redlineCount} 条红线`) : null,
+              h('span', { className: 'dm-mini-tag' }, SOURCE_TEXT[p.sourceType] || p.sourceType || '未知来源')
+            )
+          )
+        }))
+      }
+
+      const renderInstallAlert = (p) => {
+        if (installing.status === 'idle' || installing.pluginId !== p.id) return null
+        if (installing.status === 'installing') {
+          return h('div', { className: 'dm-alert installing', role: 'status' },
+            h('div', { className: 'dm-alert-head' }, h('span', { className: 'dm-spinner' }), `正在安装 ${installing.title} ${installing.version ? 'v' + installing.version : ''}`),
+            h('div', { className: 'dm-alert-body' }, installing.spec),
+            h('div', { className: 'dm-alert-actions' },
+              h('button', { type: 'button', className: 'dm-btn small', onClick: cancelInstall }, '取消安装')
+            )
+          )
+        }
+        if (installing.status === 'done') {
+          const restart = installing.application === 'restart-required'
+          const pending = installing.pendingBuilds?.length
+          return h('div', { className: 'dm-alert done', role: 'status' },
+            h('div', { className: 'dm-alert-head' }, '安装完成', installing.version ? h('span', { className: 'dm-item-version' }, `v${installing.version}`) : null),
+            h('div', { className: 'dm-alert-body' },
+              restart ? 'DSH 需要重启后才会启用这个插件。' : '已经交给 DSH 安装并启用。',
+              pending ? ` 仍有 ${pending.length} 个构建脚本需要你在插件管理页确认。` : '',
+              installing.bundle ? ` 包名：${installing.bundle}` : ''
+            ),
+            h('div', { className: 'dm-alert-actions' },
+              h('button', { type: 'button', className: 'dm-btn small', onClick: openManager }, '打开插件管理'),
+              h('button', { type: 'button', className: 'dm-btn small', onClick: () => setInstalling({ status: 'idle' }) }, '知道了')
+            )
+          )
+        }
+        if (installing.status === 'cancelled') {
+          return h('div', { className: 'dm-alert', role: 'status' },
+            h('div', { className: 'dm-alert-head' }, '已取消安装'),
+            h('div', { className: 'dm-alert-body' }, '没有改动你的插件配置。'),
+            h('div', { className: 'dm-alert-actions' }, h('button', { type: 'button', className: 'dm-btn small', onClick: () => setInstalling({ status: 'idle' }) }, '关闭'))
+          )
+        }
+        const blocked = installing.status === 'blocked'
+        return h('div', { className: `dm-alert ${blocked ? 'blocked' : 'error'}`, role: 'alert' },
+          h('div', { className: 'dm-alert-head' }, blocked ? '安装被构建脚本拦住' : '安装没有完成'),
+          h('div', { className: 'dm-alert-body' },
+            installing.message || '请到 DSH 插件管理页查看详细原因。',
+            blocked ? ' 这些包需要在插件管理页显式批准后才能执行安装脚本。' : ''
+          ),
+          h('div', { className: 'dm-alert-actions' },
+            h('button', { type: 'button', className: 'dm-btn small', onClick: openManager }, '打开插件管理'),
+            h('button', { type: 'button', className: 'dm-btn small', onClick: () => setInstalling({ status: 'idle' }) }, '关闭')
+          )
+        )
+      }
+
+      const renderDetail = () => {
+        if (!selectedId) {
+          return h('div', { className: 'dm-empty', style: { minHeight: '60%' } },
+            h('div', { className: 'dm-empty-title' }, '从左侧选一个插件'),
+            h('div', { className: 'dm-empty-note' }, '详情、安装前体检和一键安装都会显示在这里。')
+          )
+        }
+        if (detailLoading) {
+          return h('div', { className: 'dm-detail' },
+            h('div', { className: 'dm-skeleton', style: { padding: '6px 0 18px' } },
+              h('div', { className: 'dm-skeleton-line', style: { width: '42%', height: '18px' } }),
+              h('div', { className: 'dm-skeleton-line', style: { width: '28%' } }),
+              h('div', { className: 'dm-skeleton-line', style: { width: '88%', height: '42px', marginTop: '16px' } }),
+              h('div', { className: 'dm-skeleton-line', style: { width: '30%', height: '32px', marginTop: '18px' } })
+            )
+          )
+        }
+        if (detailError) {
+          return h('div', { className: 'dm-empty', style: { minHeight: '50%' } },
+            h('div', { className: 'dm-empty-title' }, '详情加载失败'),
+            h('div', { className: 'dm-empty-note' }, detailError),
+            h('button', { type: 'button', className: 'dm-btn small', onClick: refresh }, '重试')
+          )
+        }
+        if (!detail || detail.id !== selectedId) return null
+        const p = { ...(selectedCard || {}), ...detail }
+        const title = localized(p.title) || p.name || p.id
+        const key = p.npm || p.name
+        const installedInfo = installedMap[key] || (key !== p.name ? installedMap[p.name] : null)
+        const installedVersion = installedInfo?.version || ''
+        const hasInstalled = Boolean(installedInfo)
+        const updateAvailable = hasInstalled && installedVersion && p.version && installedVersion !== p.version
+        const spec = specOf(p)
+        const installable = Boolean(p.installable && spec && isSafeInstallSpec(spec))
+        const level = p.safety?.level || 'unknown'
+        const repo = safeHttpUrl(p.url || p.repository?.url)
+        const caps = Array.isArray(p.capabilities) ? p.capabilities : (Array.isArray(p.safety?.capabilities) ? p.safety.capabilities : [])
+        const redlines = Array.isArray(p.capabilityRedLines) ? p.capabilityRedLines : (Array.isArray(p.safety?.redlines) ? p.safety.redlines : [])
+        const checks = Array.isArray(p.preflight?.checks) ? p.preflight.checks : []
+        const engineDsh = typeof p.engines?.dsh === 'string' ? p.engines.dsh : (p.engines?.dsh || '')
+        const command = p.preflight?.command || p.install || ''
+
+        const primaryLabel = !installable
+          ? '暂无可用安装源'
+          : installing.status === 'installing' && installing.pluginId === p.id
+            ? '正在安装…'
+            : updateAvailable
+              ? `更新到 v${p.version}`
+              : hasInstalled
+                ? `已安装${installedVersion ? ' v' + installedVersion : ''}`
+                : `安装${p.version ? ' v' + p.version : ''}`
+
+        return h('div', { className: 'dm-detail' },
+          h('div', { className: 'dm-detail-head' },
+            h(PluginIcon, { plugin: p, size: 48, className: 'dm-detail-icon' }),
+            h('div', { className: 'dm-detail-titlebox' },
+              h('h2', { className: 'dm-detail-title' }, title),
+              h('div', { className: 'dm-detail-owner' }, [p.owner, p.npm || p.name].filter(Boolean).join(' · ')),
+              h('div', { className: 'dm-badges' },
+                h('span', { className: `dm-badge ${level === 'clean' ? 'clean' : level === 'notice' ? 'notice' : level === 'high' ? 'high' : ''}` }, safetyLabel(p.safety)),
+                hasInstalled ? h('span', { className: 'dm-badge installed' }, `已安装${installedVersion ? ' v' + installedVersion : ''}`) : null,
+                h('span', { className: 'dm-badge' }, SOURCE_TEXT[p.sourceType] || p.sourceType || '未知来源'),
+                p.version ? h('span', { className: 'dm-badge' }, `v${p.version}`) : null
+              )
+            )
+          ),
+          h('p', { className: 'dm-desc' }, descriptionOf(p)),
+          h('div', { className: 'dm-actions' },
+            h('button', {
+              type: 'button', className: 'dm-btn primary',
+              disabled: !installable || (hasInstalled && !updateAvailable) || (installing.status === 'installing' && installing.pluginId === p.id),
+              title: !installable ? '这个条目没有可由 DSH 直接安装的包来源' : spec || '',
+              onClick: () => installPlugin(p)
+            }, installing.status === 'installing' && installing.pluginId === p.id ? h('span', { className: 'dm-spinner' }) : null, primaryLabel),
+            hasInstalled || installing.status === 'blocked' ? h('button', { type: 'button', className: 'dm-btn', onClick: openManager }, '打开插件管理') : null,
+            repo ? h('a', { className: 'dm-btn', href: repo, target: '_blank', rel: 'noopener noreferrer' }, '打开仓库') : null
+          ),
+          !installable && !hasInstalled ? h('div', { className: 'dm-note' }, '这个条目只有目录信息或来源格式无法校验，可以打开仓库按作者说明安装。') : null,
+          renderInstallAlert(p),
+          h('section', { className: 'dm-section' },
+            h('h3', { className: 'dm-section-title' }, '安装前体检', h('small', null, '能力扫描不是安全认证')),
+            checks.length
+              ? checks.map((check, index) => h('div', { key: check.id || index, className: `dm-check${check.ok ? '' : ' warn'}` },
+                  h('span', { className: 'dm-check-mark', 'aria-hidden': 'true' }, check.ok ? '✓' : '!'),
+                  h('div', null,
+                    h('div', { className: 'dm-check-label' }, localized(check.label) || check.id || '检查'),
+                    check.detail ? h('div', { className: 'dm-check-detail' }, localized(check.detail)) : null
+                  )
+                ))
+              : h('div', { className: 'dm-note' }, '这个条目还没有体检结果，安装前建议先核对仓库源码。'),
+            caps.length ? h('div', { className: 'dm-section', style: { marginTop: '14px', paddingTop: '12px' } },
+              h('div', { className: 'dm-k', style: { marginBottom: '6px' } }, '声明或扫描到的能力'),
+              h('div', { className: 'dm-chips' }, caps.map((cap) => h('span', { key: cap, className: 'dm-chip' }, CAP_TEXT[cap] || cap)))
+            ) : null,
+            redlines.length ? h('div', { className: 'dm-riskbox' },
+              h('strong', null, `${redlines.length} 条风险提示`),
+              h('ul', null, redlines.slice(0, 12).map((line, i) => h('li', { key: i }, localized(line))))
+            ) : null
+          ),
+          h('section', { className: 'dm-section' },
+            h('h3', { className: 'dm-section-title' }, '来源与版本'),
+            h('div', { className: 'dm-grid' },
+              h('div', { className: 'dm-kv' }, h('div', { className: 'dm-k' }, '版本'), h('div', { className: 'dm-v mono' }, p.version ? `v${p.version}` : '未知')),
+              h('div', { className: 'dm-kv' }, h('div', { className: 'dm-k' }, '来源'), h('div', { className: 'dm-v' }, SOURCE_TEXT[p.sourceType] || p.sourceType || '未知')),
+              h('div', { className: 'dm-kv' }, h('div', { className: 'dm-k' }, 'npm 包'), h('div', { className: 'dm-v mono' }, p.npm || '—')),
+              h('div', { className: 'dm-kv' }, h('div', { className: 'dm-k' }, '目录 ID'), h('div', { className: 'dm-v mono' }, p.id || '—')),
+              h('div', { className: 'dm-kv' }, h('div', { className: 'dm-k' }, 'Star / 下载'), h('div', { className: 'dm-v' }, `${compactNumber(p.stars)} / ${compactNumber(p.downloads)}`)),
+              h('div', { className: 'dm-kv' }, h('div', { className: 'dm-k' }, 'DSH 版本要求'), h('div', { className: 'dm-v mono' }, engineDsh || '未声明')),
+              h('div', { className: 'dm-kv' }, h('div', { className: 'dm-k' }, '加入目录'), h('div', { className: 'dm-v' }, p.added || '未知')),
+              h('div', { className: 'dm-kv' }, h('div', { className: 'dm-k' }, '安装规范'), h('div', { className: 'dm-v mono' }, spec || '—'))
+            )
+          ),
+          command ? h('section', { className: 'dm-section' },
+            h('h3', { className: 'dm-section-title' }, '命令行安装', h('small', null, '可选')),
+            h('div', { className: 'dm-code-row' },
+              h('code', { className: 'dm-code' }, command),
+              h('button', {
+                type: 'button', className: 'dm-btn small',
+                onClick: async () => {
+                  const ok = await copyText(command)
+                  if (!ok) return showToast('复制失败，请手动选择命令')
+                  setCopied(true)
+                  showToast('安装命令已复制')
+                  setTimeout(() => setCopied(false), 1600)
+                }
+              }, copied ? '已复制' : '复制')
+            ),
+            h('div', { className: 'dm-note' }, '面板里的“安装”会调用 DSH 官方的插件安装器；这里的命令仅作为备用。')
+          ) : null,
+          h('div', { className: 'dm-note' },
+            '体检结果来自社区目录的能力扫描，不是安全认证。安装前请核对源码、版本和作者。',
+            h('br', null),
+            stats ? `目录快照 ${stats.snapshotUpdated || '未知'} · ${fullNumber(stats.total)} 个条目 · 来源 ${stats.source || '社区目录'}` : ''
+          )
+        )
+      }
+
+      return h('div', { className: 'dm-root' },
+        h('div', { className: 'dm-top' },
+          h('div', { className: 'dm-brand' },
+            h('span', { className: 'dm-brand-mark' }, h(MallGlyph, { size: 18 })),
+            h('span', { className: 'dm-brand-text' },
+              h('span', { className: 'dm-brand-title' }, 'DSH 集市'),
+              h('span', { className: 'dm-brand-sub' }, 'PLUGIN MALL')
+            )
+          ),
+          h('div', { className: 'dm-search' },
+            h('span', { className: 'dm-search-icon' }, h(SearchGlyph, { size: 14 })),
+            h('input', {
+              ref: searchRef, type: 'search', value: queryInput, placeholder: '搜索插件，例如：记忆、浏览器、自动恢复',
+              'aria-label': '搜索插件',
+              onChange: (event) => setQueryInput(event.target.value),
+              onKeyDown: (event) => {
+                if (event.key === 'Escape') { setQueryInput(''); setQuery(''); setPage(1) }
+                if (event.key === 'Enter') { setQuery(queryInput.trim()); setPage(1) }
+              }
+            }),
+            queryInput ? h('button', {
+              type: 'button', className: 'dm-search-clear', 'aria-label': '清空搜索',
+              onClick: () => { setQueryInput(''); setQuery(''); setPage(1); searchRef.current?.focus() }
+            }, '×') : null
+          ),
+          h('span', { className: 'dm-top-spacer' }),
+          installedCount ? h('span', { className: 'dm-installed-chip' }, `已装 ${installedCount}`) : null,
+          h('button', { type: 'button', className: 'dm-icon-btn', title: '刷新目录', 'aria-label': '刷新目录', onClick: refresh },
+            h(RefreshGlyph, { size: 14 })
+          )
+        ),
+        h('div', { className: 'dm-main' },
+          h('section', { className: 'dm-list-pane', 'aria-label': '插件列表' },
+            h('div', { className: 'dm-tools' },
+              h(ToolSelect, { value: category, onChange: (value) => { setCategory(value); setPage(1) }, options: categoryOptions, label: '分类', className: 'grow' }),
+              h(ToolSelect, { value: safety, onChange: (value) => { setSafety(value); setPage(1) }, options: safetyOptions, label: '体检状态' }),
+              h(ToolSelect, { value: sort, onChange: (value) => { setSort(value); setPage(1) }, options: sortOptions, label: '排序' })
+            ),
+            h('div', { className: 'dm-list-summary' },
+              h('span', null, loading ? '正在查找…' : `${fullNumber(data.total)} 个结果`),
+              h('span', null, data.pages > 1 ? `第 ${data.page} / ${data.pages} 页` : '')
+            ),
+            renderList(),
+            data.pages > 1 ? h('div', { style: { flex: '0 0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', padding: '8px 12px', borderTop: '1px solid var(--dsw-alias-border-l1,rgba(128,128,128,.18))' } },
+              h('button', { type: 'button', className: 'dm-btn small', disabled: data.page <= 1 || loading, onClick: () => setPage((p) => Math.max(1, p - 1)) }, '上一页'),
+              h('span', { style: { fontSize: '11px', color: 'var(--dsw-alias-label-tertiary,#8b8f99)' } }, `${data.page} / ${data.pages}`),
+              h('button', { type: 'button', className: 'dm-btn small', disabled: data.page >= data.pages || loading, onClick: () => setPage((p) => Math.min(data.pages, p + 1)) }, '下一页')
+            ) : null
+          ),
+          h('section', { className: 'dm-detail-pane', 'aria-label': '插件详情' }, renderDetail())
+        ),
+        toast ? h('div', { className: 'dm-toast', role: 'status' }, toast) : null
+      )
     }
-
-    const inject = ['slots'];
 
     function apply(ctx) {
-      const stops = [];
-      const mountSlot = (slotName, options, label) => {
+      ensureStyles()
+      const remote = ctx.remote?.pluginManager
+      let layout = null
+      ctx.inject(['layout'], (scoped) => { layout = scoped.layout })
+      const openManager = () => {
         try {
-          const stop = ctx.slots.inject(slotName, () => {
-            try {
-              return ctx.slots.register(
-                { ...options, name: slotName, label: () => label },
-                (ownerProps = {}) => h(MallFrame, { ownerProps }),
-              );
-            } catch (error) {
-              console.error(`[dsh-mall] failed to register ${slotName}`, error);
-              return () => {};
-            }
-          });
-          if (typeof stop === 'function') stops.push(stop);
+          if (layout?.selectPanel) { layout.selectPanel('plugins'); return true }
         } catch (error) {
-          console.error(`[dsh-mall] failed to wait for ${slotName}`, error);
+          console.warn('[dsh-mall] could not open the DSH plugin manager', error)
         }
-      };
-
-      mountSlot('plugins.tab', { id: PLUGIN, order: -2 }, 'DSH 集市');
-      mountSlot('settings.section', { id: PLUGIN, order: 39 }, 'DSH 集市');
-
-      if (ctx.effect) {
-        ctx.effect(() => () => {
-          for (const stop of stops.splice(0)) {
-            try { stop(); } catch { /* ignore slot disposal failures */ }
-          }
-        }, 'dsh-mall: embedded pages');
+        return false
       }
+
+      if (!remote) console.warn('[dsh-mall] remote.pluginManager is unavailable; install actions will be disabled')
+
+      ctx.effect(() => {
+        const offMain = ctx.slots.register({
+          name: 'main',
+          key: PANEL_ID,
+          label: () => 'DSH 集市'
+        }, () => h(MallPanel, { remote, onOpenManager: openManager }))
+        const disposeRow = ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+          name: 'sidebar.panellist',
+          id: PANEL_ID,
+          order: 0,
+          label: () => 'DSH 集市'
+        }, (owner = {}) => h(MallGlyph, { size: owner.size ?? 16 })))
+        return () => {
+          try { if (typeof offMain === 'function') offMain() } catch (error) { console.warn('[dsh-mall] main dispose failed', error) }
+          try { if (typeof disposeRow === 'function') disposeRow() } catch (error) { console.warn('[dsh-mall] sidebar dispose failed', error) }
+          try { if (layout?.panelInfo?.getSnapshot?.().activePanelId === PANEL_ID) layout.selectPanel(null) } catch { /* ignore */ }
+        }
+      }, 'dsh-mall: native sidebar panel')
     }
 
-    return { name: PLUGIN, inject, apply };
+    return { name: PLUGIN_ID, inject: ['slots', 'remote', 'remote:pluginManager'], apply }
   },
-});
+})
