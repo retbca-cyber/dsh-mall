@@ -57,7 +57,7 @@ new Market()（一次性构建内存索引）──成功──▶ 热替换 upd
 ```
 
 - 默认上游 `https://awesome-dsh-plugin.com/plugins.json`，超时 120 秒，响应上限 128 MB，最少 100 条。
-- `GET /api/refresh` 返回状态；`POST /api/refresh` 强制立即检查；原生面板最右刷新按钮调用后者，并每 30 秒读取状态、在 `dataVersion` 变化时重新请求当前搜索结果或详情。
+- `GET /api/refresh` 返回状态；`POST /api/refresh` 强制立即检查；原生面板最右刷新按钮调用后者，并每 5 分钟读取一次本地状态（窗口隐藏时暂停，恢复可见时立即检查），仅在 `dataVersion` 变化时重新请求当前搜索结果或详情。
 - 定时器 `unref()`，不阻止进程退出；`app.stopRefresh()` 在宿主插件卸载或服务关闭时清理。
 - 不因刷新而升级已安装插件，也不升级市场插件自身。
 

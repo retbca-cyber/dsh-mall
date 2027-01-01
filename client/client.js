@@ -17,6 +17,7 @@ window.__ModuleLoader__.load({
     const PLUGIN_ID = 'dsh-mall'
     const PANEL_ID = 'dsh-mall'
     const STYLE_ID = 'dsh-mall-native-style'
+    const STATUS_POLL_MS = 5 * 60 * 1000
 
     const CSS = [
       ".dm-root{height:100%;min-height:0;display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-module-platform,#17181c));color:var(--dsw-alias-label-primary,#eef0f4);font-size:13px;line-height:1.45;overflow:hidden}",
@@ -491,12 +492,13 @@ window.__ModuleLoader__.load({
 
       const refresh = useCallback(() => setReloadTick((tick) => tick + 1), [])
 
-      // The host refreshes the upstream catalog on its own timer. Poll a tiny
-      // status document so an open panel swaps in the new result list without
-      // requiring a restart or a manual page refresh.
+      // The host refreshes the upstream catalog hourly. Re-check its tiny local
+      // status document every five minutes (and when the window becomes visible
+      // again) so an open panel swaps in a new list without busy polling.
       useEffect(() => {
         let cancelled = false
-        const check = async () => {
+        const check = async (allowWhenHidden = false) => {
+          if (!allowWhenHidden && document.visibilityState === 'hidden') return
           try {
             const info = await getJson('dsh-mall/api/refresh')
             if (cancelled || !info) return
@@ -513,9 +515,17 @@ window.__ModuleLoader__.load({
             // Keep serving the current list; the next poll retries.
           }
         }
-        check()
-        const timer = setInterval(check, 30000)
-        return () => { cancelled = true; clearInterval(timer) }
+        const onVisible = () => {
+          if (document.visibilityState === 'visible') check(true)
+        }
+        check(true)
+        const timer = setInterval(() => check(false), STATUS_POLL_MS)
+        document.addEventListener('visibilitychange', onVisible)
+        return () => {
+          cancelled = true
+          clearInterval(timer)
+          document.removeEventListener('visibilitychange', onVisible)
+        }
       }, [showToast])
 
       const syncCatalog = useCallback(async () => {

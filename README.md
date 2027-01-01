@@ -32,7 +32,7 @@ DSH插件市场是一个**直接长在 DSH 左侧栏里的原生插件市场**�
 2. 在 DSH 的插件管理器里添加这个本地包/安装地址；或者在终端执行：
 
 ```bash
-dsh plugin --profile desktop add https://github.com/retbca-cyber/dsh-mall/releases/download/v0.3.3/dsh-mall-0.3.3.tgz
+dsh plugin --profile desktop add https://github.com/retbca-cyber/dsh-mall/releases/download/v0.3.4/dsh-mall-0.3.4.tgz
 ```
 
 3. 重启 DSH，或等待 HMR 重新组合。看**左侧栏**的「DSH插件市场」入口，点开后即可搜索和安装，不必先去插件页或设置页。
@@ -49,7 +49,7 @@ dsh plugin --profile desktop add link:<本机 dsh-mall 目录>
 
 **搜索列表会自动更新；已安装的插件和 DSH插件市场自身不会自动升级。** 分四层说清楚：
 
-- **目录条目（自动）**：DSH 加载插件时就启动后台同步；启动约 1.5 秒后检查一次，之后默认每 60 分钟检查上游 `plugins.json`。搜索、分类、详情里的版本号、能力和风险提示会使用最新目录；面板开着时每 30 秒检查一次同步状态，发现新目录会自动刷新结果列表。右上角的同步按钮可随时手动检查。
+- **目录条目（自动）**：DSH 加载插件时就启动后台同步；启动约 1.5 秒后检查一次，之后默认每 60 分钟检查上游 `plugins.json`。搜索、分类、详情里的版本号、能力和风险提示会使用最新目录；面板开着时每 5 分钟（窗口隐藏时暂停，回到窗口时立即检查）读取一次本地同步状态，发现新目录才重新拉取结果。右上角的同步按钮可随时手动检查。
 - **省流与离线（自动）**：定时检查带 `ETag` / `Last-Modified`，上游没变化时返回 304，不重复解析或写盘。最新目录保存在 `%USERPROFILE%\.dsh\dsh-mall\catalog.json`，重启后优先读取；更新失败、超时或数据异常时保留上一条可用目录，页脚会显示上次成功时间和失败原因。
 - **已安装的插件（手动）**：面板不会自动装新版本。只有「来自 npm 注册表、且当前目录版本确实高于已安装版本」时才会出现「更新到 vX」按钮；点击后交给 DSH 的 `pluginManager.updateBundle` 执行，成功、失败、取消和需要重启都按 DSH 的结果显示。Git、本地 link、Release tgz 安装的插件仍由 DSH 插件管理页处理。
 - **DSH插件市场自身（手动）**：它和其它第三方插件一样由 DSH 管理；DSH 不会在后台替你把它升级到新 Release。要换新版时按上面的安装方式重新安装，并重启 DSH。

@@ -30,7 +30,7 @@ Requires **DSH 0.4.0-rc.2 or newer** and **Node.js 22+**.
 2. Add that local package or URL through DSH's plugin manager, or run:
 
 ```bash
-dsh plugin --profile desktop add https://github.com/retbca-cyber/dsh-mall/releases/download/v0.3.3/dsh-mall-0.3.3.tgz
+dsh plugin --profile desktop add https://github.com/retbca-cyber/dsh-mall/releases/download/v0.3.4/dsh-mall-0.3.4.tgz
 ```
 
 3. Restart DSH or let HMR recompose. Click **DSH插件市场** in the **left sidebar**; search and install directly, without going through the Plugins page or Settings first.
@@ -47,7 +47,7 @@ dsh plugin --profile desktop add link:<path-to-dsh-mall-checkout>
 
 **Search listings update automatically; installed plugins and DSH Plugin Market itself do not auto-upgrade.**
 
-- **Catalog entries (automatic)**: as soon as DSH loads the plugin, a background check starts about 1.5 seconds later and then repeats every 60 minutes by default against upstream `plugins.json`. Search results, categories, detail versions, capabilities, and risk notices use the latest catalog. While the panel is open it checks sync status every 30 seconds and swaps in a new result list automatically. The sync button at the top right triggers an immediate check.
+- **Catalog entries (automatic)**: as soon as DSH loads the plugin, a background check starts about 1.5 seconds later and then repeats every 60 minutes by default against upstream `plugins.json`. Search results, categories, detail versions, capabilities, and risk notices use the latest catalog. While open, the panel reads the tiny local sync-status document every five minutes (paused while the window is hidden and checked immediately when it becomes visible again) and only re-fetches results when the catalog version changes. The sync button at the top right triggers an immediate check.
 - **Bandwidth and offline behavior (automatic)**: scheduled checks send `ETag` / `Last-Modified`; an unchanged upstream answers 304, so nothing is reparsed or rewritten. The latest catalog is stored at `%USERPROFILE%\.dsh\dsh-mall\catalog.json` and preferred on restart. A failed, timed-out, or malformed update keeps the last good catalog and shows the last success time and error in the footer.
 - **Installed plugins (manual)**: never upgraded without a click. When a plugin is installed from the npm registry and the catalog version is strictly newer, the button becomes “Update to vX”. Clicking it calls DSH's own `pluginManager.updateBundle`; success, failure, cancellation, and restart requirements are reported from DSH. Git, local link, and Release tgz installs stay with the DSH plugin manager.
 - **DSH Plugin Market itself (manual)**: it is a third-party plugin managed by DSH; DSH does not silently upgrade it to a newer Release. Reinstall a newer package using the command above and restart DSH.

@@ -31,7 +31,7 @@
 | 条件请求 | 保存上游 `ETag` / `Last-Modified`，下次带 `If-None-Match` / `If-Modified-Since`；304 不重写缓存 |
 | 单次限制 | 超时 120 秒；响应上限 128 MB；要求是合法 JSON、来源名匹配、条目数不少于 100 |
 | 缓存目录 | `%USERPROFILE%\.dsh\dsh-mall\catalog.json` 和 `refresh-state.json`；可用 `DSH_MALL_CACHE_DIR` 修改 |
-| 热替换 | 新目录一次性构建 `Market` 后替换内存引用，下一次搜索立即使用；已打开的原生面板每 30 秒检查状态并在版本变化时重新拉取列表 |
+| 热替换 | 新目录一次性构建 `Market` 后替换内存引用，下一次搜索立即使用；已打开的原生面板每 5 分钟检查本地状态（窗口隐藏时暂停，恢复可见时立即检查），版本变化才重新拉取列表 |
 | 失败策略 | 网络失败、超时、非法 JSON、条目异常偏少、缓存写入失败都保留旧目录继续服务；状态中记录错误 |
 | 手动检查 | 面板右上角同步按钮，或 `POST /api/refresh`；`GET /api/refresh` 查看状态 |
 | 关闭自动检查 | `DSH_MALL_REFRESH=0` |

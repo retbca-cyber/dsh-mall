@@ -54,7 +54,7 @@ test('plugin host is served under the DSH mount prefix with same-origin framing'
   const health = await fetch(mounted.url + '/dsh-mall/api/health').then((res) => res.json());
   assert.equal(health.ok, true);
   assert.equal(health.service, 'dsh-mall');
-  assert.equal(health.version, '0.3.3');
+  assert.equal(health.version, '0.3.4');
 
   const plan = await fetch(mounted.url + '/dsh-mall/api/preflight?id=' + encodeURIComponent('dsh-market/dsh-market'));
   assert.equal(plan.status, 200);
@@ -120,7 +120,7 @@ test('host plugin registers an owner-only /dsh-mall prefix route', async () => {
   await route.handler({ url: '/dsh-mall/api/health', method: 'GET' }, allowed, { principal: { kind: 'owner' } });
   assert.equal(allowed.state.status, 200);
   assert.equal(JSON.parse(allowed.state.body).service, 'dsh-mall');
-  assert.equal(JSON.parse(allowed.state.body).version, '0.3.3');
+  assert.equal(JSON.parse(allowed.state.body).version, '0.3.4');
   for (const dispose of disposers) dispose();
 });
 
@@ -136,6 +136,9 @@ test('native client opens from the left sidebar as a real React panel, not an if
   assert.match(source, /remote\.updateBundle\(/);
   assert.match(source, /installedInfo\?\.update === 'registry'/);
   assert.match(source, /isNewerVersion\(p\.version, installedVersion\)/);
+  assert.match(source, /const STATUS_POLL_MS = 5 \* 60 \* 1000/);
+  assert.match(source, /setInterval\(\(\) => check\(false\), STATUS_POLL_MS\)/);
+  assert.doesNotMatch(source, /setInterval\(check, 30000\)/);
   assert.doesNotMatch(source, /installedVersion !== p\.version/);
   assert.doesNotMatch(source, /createElement\(['"]iframe['"]|h\(['"]iframe['"]|<iframe/i);
   assert.ok(pkg.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-plugin-manager'));
