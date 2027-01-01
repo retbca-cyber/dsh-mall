@@ -31,7 +31,7 @@ Requires **DSH 0.4.0-rc.2 or newer** and **Node.js 22+**.
 2. Add that local package or URL through DSH's plugin manager, or run:
 
 ```bash
-dsh plugin --profile desktop add https://github.com/retbca-cyber/dsh-mall/releases/download/v0.3.6/dsh-mall-0.3.6.tgz
+dsh plugin --profile desktop add https://github.com/retbca-cyber/dsh-mall/releases/download/v0.3.7/dsh-mall-0.3.7.tgz
 ```
 
 3. Restart DSH or let HMR recompose. Click **DSH插件市场** in the **left sidebar**; search and install directly, without going through the Plugins page or Settings first.

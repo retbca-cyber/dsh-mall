@@ -33,7 +33,7 @@ DSH插件市场是一个**直接长在 DSH 左侧栏里的原生插件市场**�
 2. 在 DSH 的插件管理器里添加这个本地包/安装地址；或者在终端执行：
 
 ```bash
-dsh plugin --profile desktop add https://github.com/retbca-cyber/dsh-mall/releases/download/v0.3.6/dsh-mall-0.3.6.tgz
+dsh plugin --profile desktop add https://github.com/retbca-cyber/dsh-mall/releases/download/v0.3.7/dsh-mall-0.3.7.tgz
 ```
 
 3. 重启 DSH，或等待 HMR 重新组合。看**左侧栏**的「DSH插件市场」入口，点开后即可搜索和安装，不必先去插件页或设置页。
